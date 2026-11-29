@@ -1,0 +1,12 @@
+# runtime
+server.log
+__pycache__/
+*.pyc
+
+# local scratch / experiments
+gadm3.json
+debug_map.png
+debug_map_preview.svg
+
+# macOS
+.DS_Store
