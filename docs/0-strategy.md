@@ -1,4 +1,4 @@
-# pelindung-wall — Strategy
+# CCTV Bandung Macet — Strategy
 > Avoid Bandung's traffic jams: live road cameras and a different way around, built for visitors first.
 
 *Single source of truth for what and why. Where other docs conflict with this one, this one decides.*
@@ -11,7 +11,7 @@
 
 People visiting Bandung lose hours to traffic they could have avoided. The city already films its roads: 436 Pelindung feeds plus 29 ATCS Dishub feeds, 454 after exact-name dedupe; about 289 Pelindung feeds and 22 ATCS feeds serve video at any time. But the official site plays one camera at a time, in whatever order the API returns, and assumes you already know which junction to check. A visitor doesn't.
 
-**pelindung-wall is an anti-macet ("anti-jam") app for people visiting Bandung.** Look at the live roads, see where it is jammed, and pick another way. Outsiders first, locals second: a local already knows the shortcuts and the usual choke points, while a visitor has no one to ask and no feel for the city's layout.
+**CCTV Bandung Macet is an anti-macet ("anti-jam") app for people visiting Bandung.** Look at the live roads, see where it is jammed, and pick another way. Outsiders first, locals second: a local already knows the shortcuts and the usual choke points, while a visitor has no one to ask and no feel for the city's layout.
 
 Two jobs, in this order:
 

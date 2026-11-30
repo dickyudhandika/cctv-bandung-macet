@@ -18,6 +18,6 @@ debug_map_preview.svg
 .DS_Store
 
 # Agent/tool state — local only
-.claude/settings.local.json
+.claude/
 .pi/
 .hermes/

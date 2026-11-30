@@ -45,7 +45,7 @@ Not available. Store-listing SEO only.
 **Strengths:** already multi-city; map and nearby view; offline catalog; multi-view; actively updated (B).
 **Weaknesses (observed):** advertising and tracking disclosures on the privacy label (B); anonymous indie developers; no affiliation with the city; the feeds belong to agencies and the apps say so; thin social proof.
 
-## Competitive Implications for pelindung-wall
+## Competitive Implications for CCTV Bandung Macet
 
 - **Strong vs. us:** they already ship on phones and have a map; we are a localhost page.
 - **Where we may be differentiated (hypothesis):** one city done deeply, a visitor frame, honest liveness, and the planned reroute job none of them shows.

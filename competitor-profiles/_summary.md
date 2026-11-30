@@ -1,9 +1,10 @@
 # Competitive Landscape Summary — anti-macet for Bandung visitors
 
 **Generated**: 2026-11-30
-**Your product**: pelindung-wall (today: local CCTV wall; direction: visitors-first anti-macet app, see [`docs/0-strategy.md`](../docs/0-strategy.md))
+**Your product**: CCTV Bandung Macet, repo `cctv-bandung-macet` (today: local CCTV wall; direction: visitors-first anti-macet app, see [`docs/0-strategy.md`](../docs/0-strategy.md))
 **Competitors profiled**: 5 (plus one noted, not profiled). Depth: deep where pages loaded, quick where only snippets were available.
 **Market and feasibility evidence**: [`_market-and-feasibility.md`](_market-and-feasibility.md)
+**Renamed**: the research was gathered under the working name `pelindung-wall`; the product is now CCTV Bandung Macet (repo `cctv-bandung-macet`). Raw notes keep the old name.
 
 ## Landscape overview
 
@@ -11,7 +12,7 @@ A visitor to Bandung already has four kinds of help: the city's own camera pages
 
 ## Side-by-side
 
-| Dimension | pelindung-wall | Pelindung | ATCS Dishub | CCTV ATCS apps | Travoy | Google Maps / Waze |
+| Dimension | CCTV Bandung Macet | Pelindung | ATCS Dishub | CCTV ATCS apps | Travoy | Google Maps / Waze |
 |---|---|---|---|---|---|---|
 | **Audience** | visitors first (intended) | residents (portal wording) | agency / public | Indonesians, many cities | toll-road drivers | everyone |
 | **Live road video** | yes (~289 of 436 live) | yes | 14 streams on page | yes (re-streamed) | yes, toll roads only | no |
@@ -38,7 +39,7 @@ A visitor to Bandung already has four kinds of help: the city's own camera pages
      national / generic    │       Bandung + visitor-specific
                            │
        CCTV ATCS apps      │   Pelindung   ATCS Dishub
-                           │   pelindung-wall (today)
+                           │   CCTV Bandung Macet (today)
                  raw feed (look and judge)
 ```
 

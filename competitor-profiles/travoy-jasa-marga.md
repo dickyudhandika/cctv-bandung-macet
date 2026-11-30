@@ -27,7 +27,7 @@ Toll CCTV by road segment (Jagorawi, Cipali, Cipularang, Jakarta-Cikampek…), r
 **Strengths:** the visitor's first leg, the toll approach, is already covered with video; huge reported use at peak holidays; official.
 **Weaknesses (reported):** stops at the toll gate; slows under load; toll-only.
 
-## Competitive Implications for pelindung-wall
+## Competitive Implications for CCTV Bandung Macet
 
 - **The handoff is the opening.** A visitor driving in from Jakarta uses Travoy up to the gate and then has nothing for city streets. The Pasteur, Buahbatu, Mohamad Toha, Summarecon gates the police name are exactly where Travoy ends and Pelindung begins. (Inference, from coverage claims, not tested.)
 - **Appetite is proven, at holiday peaks:** 3.59M CCTV views in one holiday suggests people do watch cameras before driving. Not Bandung-specific and not a conversion number.

@@ -45,7 +45,7 @@ Not available.
 **Strengths:** official; intersection-level cameras, the kind that matter for signal timing; Dishub also runs the traffic engineering.
 **Weaknesses (observed):** small public surface (29 streams, 22 online); names are intersection pairs a stranger cannot place; Indonesian only; 47% of managed cameras were reported inactive in 2022 (old figure).
 
-## Competitive Implications for pelindung-wall
+## Competitive Implications for CCTV Bandung Macet
 
 - **Strong vs. us:** the traffic authority. If the city ever publishes jam status or signal data it will come from here (inferred; not announced).
 - **Opportunity:** the gap is presentation for strangers, not camera count.

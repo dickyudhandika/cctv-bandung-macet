@@ -46,7 +46,7 @@ Not available. Third-party blogs and news explainers (Carmudi, CNN Indonesia, Me
 **Strengths:** the authoritative source; 436 cameras listed; free; owns the streams.
 **Weaknesses (observed or from third-party description):** one list, no grouping by area we could see; camera counts differ by source; only ~2/3 of listed cameras serve video at probe time (own measurement); no terms of use found.
 
-## Competitive Implications for pelindung-wall
+## Competitive Implications for CCTV Bandung Macet
 
 - **Where they're strong vs. us:** they own the data and could add a map or routing tomorrow. *Threat.*
 - **Where we may be strong vs. them (hypothesis, no user evidence):** grouping, liveness honesty, visitor framing.

@@ -43,7 +43,7 @@ Not applicable. Not available.
 **Strengths:** live traffic at scale, routing, places, installed on nearly every phone.
 **Weaknesses relevant to a visitor (observed only as reports):** they tell you *that* a road is red, not *what it looks like*; they can send a stranger down roads that are narrow, one-way or illegal for their vehicle.
 
-## Competitive Implications for pelindung-wall
+## Competitive Implications for CCTV Bandung Macet
 
 - **Where they're strong vs. us:** routing, traffic prediction, installed base. Do not compete on turn-by-turn.
 - **Hypothesis to test:** a visitor with a Google Maps route open would value one extra check, a live look at the 2 or 3 roads that decide the trip. This is *complementary*, not substitutive. No user evidence yet.

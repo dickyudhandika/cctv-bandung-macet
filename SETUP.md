@@ -4,7 +4,7 @@ Every person runs this project with different tools. This file records which cod
 
 **Confirmed by:** Dicky, 2026-11-30
 
-Rule 0 in [`AGENTS.md`](AGENTS.md) runs the setup interview with the [`grilling`](.claude/skills/grilling/SKILL.md) skill whenever a cell below still holds an unfilled `FILL:` marker, the person at the keyboard is not the one in **Confirmed by**, or the work needs a role that is not listed here.
+Rule 0 in [`AGENTS.md`](AGENTS.md) runs the setup interview with the `grilling` skill (install it locally first — Rule 6) whenever a cell below still holds an unfilled `FILL:` marker, the person at the keyboard is not the one in **Confirmed by**, or the work needs a role that is not listed here.
 
 ## Required roles
 

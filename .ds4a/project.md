@@ -75,7 +75,7 @@ The wall is a viewport, not a page.
 
 ### The wall
 
-- ✅ **Do** set the header title as a prompt: `> pelindung` with the `> ` in `muted-foreground`. An optional `▌` cursor may follow it, blinking only under `prefers-reduced-motion: no-preference`.
+- ✅ **Do** set the header title as a prompt: `> cctv bandung macet` with the `> ` in `muted-foreground`. An optional `▌` cursor may follow it, blinking only under `prefers-reduced-motion: no-preference`.
 - ✅ **Do** use `label-xs` uppercase with 0.08–0.12em tracking for kecamatan names, stats, and status words.
 - ✅ **Do** use `font-variant-numeric: tabular-nums` for live counts, camera counts, and page numbers.
 - ✅ **Do** give every button, input, and chip a `:focus-visible` ring: `1px solid var(--color-primary)`, `outline-offset: 2px`.

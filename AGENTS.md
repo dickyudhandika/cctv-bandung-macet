@@ -4,7 +4,7 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
 
 ## Project
 
-**pelindung-wall** — *An anti-macet (anti-traffic-jam) app for people visiting Bandung: live road cameras today, alternative routes planned. Visitors first, locals second.* Today's build is a local wall of Bandung's public CCTV feeds, grouped by kecamatan. Why and for whom: [`docs/0-strategy.md`](docs/0-strategy.md).
+**CCTV Bandung Macet** (repo `cctv-bandung-macet`) — *An anti-macet (anti-traffic-jam) app for people visiting Bandung: live road cameras today, alternative routes planned. Visitors first, locals second.* Today's build is a local wall of Bandung's public CCTV feeds from Pelindung and ATCS Dishub, grouped by visitor corridor with kecamatan for locals. Why and for whom: [`docs/0-strategy.md`](docs/0-strategy.md).
 
 **Stack:**
 - Frontend: one static `index.html` — vanilla JS, CSS custom properties, hls.js 1.5.17 from jsDelivr.
@@ -25,7 +25,7 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
   - `docs/2-plans/` — build scopes and plans.
   - `docs/3-features.md` — feature catalog (high level); detail per feature in `docs/3-features/<feature>/`.
 - `competitor-profiles/` — market research from the `competitor-profiling` skill: one profile per competitor, `_summary.md`, `_market-and-feasibility.md`, raw notes under `raw/<slug>/<date>/`. Evidence for triaging ideas; not a spec.
-- `.claude/skills/` — project skills, one folder each; read by Claude Code and opencode (Rule 6).
+- `.claude/skills/` — local project skills, one folder each, gitignored; read by Claude Code and opencode (Rule 6).
 
 ## Lanes — the frontier model builds UI, the cheap model builds the backend
 
@@ -42,7 +42,7 @@ Plans in `docs/` are specs. **Execution runs from [`TASKS.md`](TASKS.md)**, wher
 
 ### Rule 0 — Setup (before Rule 1)
 
-Read [`SETUP.md`](SETUP.md). Stop all work and run the setup interview with the [`grilling`](.claude/skills/grilling/SKILL.md) skill when any of these is true:
+Read [`SETUP.md`](SETUP.md). Stop all work and run the setup interview with the `grilling` skill (install it locally first — Rule 6) when any of these is true:
 
 - a cell in `SETUP.md` still says `FILL:` — an unfilled role;
 - `git config user.name` is not the name in **Confirmed by** — a new person inherited someone else's models;
@@ -73,7 +73,7 @@ The interview asks, per role: the agent, the model ID, the effort, the switch co
 
 A doc in `docs/` is a spec, not a work order.
 
-- **Grill before review.** A plan in `docs/2-plans/` moves from `draft` to `reviewed` only after a grilling session with the owner (the [`grilling`](.claude/skills/grilling/SKILL.md) skill; the owner can type `/grill-me`). The plan then carries `**Grilled:** YYYY-MM-DD` and its **Decisions** table is filled from the session. No `Grilled` line → still `draft`.
+- **Grill before review.** A plan in `docs/2-plans/` moves from `draft` to `reviewed` only after a grilling session with the owner (the `grilling` skill, installed locally; the owner can type `/grill-me`). The plan then carries `**Grilled:** YYYY-MM-DD` and its **Decisions** table is filled from the session. No `Grilled` line → still `draft`.
 - When the user says **execute**, **run**, or **build** a plan:
   1. Check the plan has a `**Grilled:**` date. If not, grill it first.
   2. Check `TASKS.md` has a task for every plan item you'll touch.
@@ -106,7 +106,7 @@ A new idea, request, or complaint from the owner goes into [`docs/1-ideas/`](doc
 
 A skill is an optional how-to an agent loads on demand. It is not a rule: anything every agent must follow belongs in this file or in tests.
 
-- **One folder:** `.claude/skills/<name>/SKILL.md`. Claude Code and opencode both read it, and it is committed. Never copy a skill into another tool's folder (`.opencode/skills/`, `.agents/skills/`). If a new agent reads somewhere else, point that folder here with a symlink.
+- **One folder:** `.claude/skills/<name>/SKILL.md`. Claude Code and opencode both read it. The folder is **local only**: `.gitignore` excludes `.claude/`, so a clone stays lean and each person installs only the skills they use. Never copy a skill into another tool's folder (`.opencode/skills/`, `.agents/skills/`). If a new agent reads somewhere else, point that folder here with a symlink.
 - **Only skill folders in it.** Every subfolder is scanned as a skill, so no `_template/` folder; use the skeleton below.
 - **Write for the strictest reader.** `name` equals the folder name (lowercase letters, digits, single hyphens; at most 64 characters). `description` says what it does and when to use it (at most 1024 characters, in quotes). `SKILL.md` stays under 500 lines; the rest goes in `references/` or `scripts/`. No tool-specific frontmatter such as `disable-model-invocation` in a skill written here.
 - **Vendored skills stay verbatim.** A skill copied from another repo is kept byte-for-byte as upstream ships it, tool-specific keys included, and its source is listed below. Update it by copying the new upstream version, never by editing it here.
@@ -118,10 +118,12 @@ A skill is an optional how-to an agent loads on demand. It is not a rule: anythi
 
 | Skill | Source | Use it for |
 |---|---|---|
-| [`grilling`](.claude/skills/grilling/SKILL.md) | vendored, [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grilling` | Every plan before `reviewed` (Rule 3) and every setup interview (Rule 0). Any agent, any role. |
-| [`grill-me`](.claude/skills/grill-me/SKILL.md) | vendored, [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grill-me` | The owner's `/grill-me` command; it only calls `grilling`. |
+| `grilling` | vendored locally from [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grilling` | Every plan before `reviewed` (Rule 3) and every setup interview (Rule 0). Any agent, any role. |
+| `grill-me` | vendored locally from [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grill-me` | The owner's `/grill-me` command; it only calls `grilling`. |
 
-**Other vendored skills** (optional, load on demand — not must-use): the 53 marketing skills in `.claude/skills/` other than the two above, from [`coreyhaines31/marketingskills`](https://github.com/coreyhaines31/marketingskills), installed with `npx skills add coreyhaines31/marketingskills --skill '*' -a claude-code --copy`. Pins are in `skills-lock.json`. Update by re-running that command, never by editing them here.
+Neither skill is committed; install both from [`mattpocock/skills`](https://github.com/mattpocock/skills) with `npx skills add` when you use an agent for planning.
+
+**Other vendored skills** (optional, load on demand — not must-use): the 53 marketing skills installed locally under `.claude/skills/` other than the two above, from [`coreyhaines31/marketingskills`](https://github.com/coreyhaines31/marketingskills), installed with `npx skills add coreyhaines31/marketingskills --skill '*' -a claude-code --copy`. Pins are in `skills-lock.json`; the skills themselves are gitignored. Update by re-running that command, never by editing them here.
 
 ```md
 ---
