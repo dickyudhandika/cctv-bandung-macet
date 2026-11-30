@@ -4,7 +4,7 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
 
 ## Project
 
-**pelindung-wall** — *A local wall for Bandung's public CCTV feeds, grouped by kecamatan.*
+**pelindung-wall** — *An anti-macet (anti-traffic-jam) app for people visiting Bandung: live road cameras today, alternative routes planned. Visitors first, locals second.* Today's build is a local wall of Bandung's public CCTV feeds, grouped by kecamatan. Why and for whom: [`docs/0-strategy.md`](docs/0-strategy.md).
 
 **Stack:**
 - Frontend: one static `index.html` — vanilla JS, CSS custom properties, hls.js 1.5.17 from jsDelivr.
@@ -23,6 +23,7 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
   - `docs/1-ideas/` — raw ideas in the owner's words, before any plan (`I##-slug.md`).
   - `docs/2-plans/` — build scopes and plans.
   - `docs/3-features.md` — feature catalog (high level); detail per feature in `docs/3-features/<feature>/`.
+- `competitor-profiles/` — market research from the `competitor-profiling` skill: one profile per competitor, `_summary.md`, `_market-and-feasibility.md`, raw notes under `raw/<slug>/<date>/`. Evidence for triaging ideas; not a spec.
 - `.claude/skills/` — project skills, one folder each; read by Claude Code and opencode (Rule 6).
 
 ## Lanes — the frontier model builds UI, the cheap model builds the backend
@@ -31,7 +32,7 @@ Plans in `docs/` are specs. **Execution runs from [`TASKS.md`](TASKS.md)**, wher
 
 | Lane | Who runs it | Owns |
 |---|---|---|
-| **UI** | the UI row in [`SETUP.md`](SETUP.md) (frontier model) | `index.html` — markup, styles, client-side state, animations, page copy, tile and control behavior. |
+| **UI** | the UI row in [`SETUP.md`](SETUP.md) (frontier model) | `index.html`, `DESIGN.md`, `.ds4a/` — markup, styles, the design system, client-side state, animations, page copy, tile and control behavior. |
 | **BACKEND** | the BACKEND row in [`SETUP.md`](SETUP.md) (cheap model) | `server.py`, `fetch_kec.py`, `build_regions.py`, `cams.json`, `kec_osm.json`, `regions.json`, `.gitignore`, any new config. |
 | **OWNER** | the human | Upstream decisions: whether to use the feeds at all, what to ask the city, repo visibility, which kecamatan matter. Agents never execute these. |
 | **Extra roles** | their rows in `SETUP.md` | What each row's **Owns** column says. |
@@ -119,6 +120,8 @@ A skill is an optional how-to an agent loads on demand. It is not a rule: anythi
 | [`grilling`](.claude/skills/grilling/SKILL.md) | vendored, [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grilling` | Every plan before `reviewed` (Rule 3) and every setup interview (Rule 0). Any agent, any role. |
 | [`grill-me`](.claude/skills/grill-me/SKILL.md) | vendored, [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grill-me` | The owner's `/grill-me` command; it only calls `grilling`. |
 
+**Other vendored skills** (optional, load on demand — not must-use): the 53 marketing skills in `.claude/skills/` other than the two above, from [`coreyhaines31/marketingskills`](https://github.com/coreyhaines31/marketingskills), installed with `npx skills add coreyhaines31/marketingskills --skill '*' -a claude-code --copy`. Pins are in `skills-lock.json`. Update by re-running that command, never by editing them here.
+
 ```md
 ---
 name: example-skill
@@ -172,6 +175,7 @@ No install step, no build step, no dependencies. Tests: none yet (`BACKEND2` add
 - **The wall is read-only.** No accounts, no writes from the browser, no video recorded or stored. `server.py` keeps state in memory and caches two JSON files.
 - **Be a polite client of the city.** Cache the camera list for an hour and liveness for five minutes; keep probing at 20 workers or fewer. Don't raise those without an owner decision.
 - **Source of truth for product decisions is `docs/`.** If code and `docs/` disagree, fix the code, then update `docs/`.
+- **`DESIGN.md` is generated.** The visual source of truth is `DESIGN.md`, produced by ds4a from `.ds4a/project.md` plus the `bnw` tone. Edit the overlay or the tone, then re-run `/ds4a init`; never hand-edit `DESIGN.md`.
 - **Keep `docs/` current with every change.** Don't let code land ahead of docs. A new feature → a `docs/3-features/<feature>/` doc plus a `3-features.md` entry; changed behavior → edit that feature doc (and its `**Status:**`); a new secret, env var, or ops step → the relevant feature doc.
 - **Archive finished docs.** When a plan/feature doc is fully implemented (or only describes completed one-off work), move it to `docs/9-archive/` instead of deleting it. Evergreen docs (strategy, the feature catalog) stay in `docs/`.
 - **Plan docs carry a status.** Every plan/feature doc has a status line under the title: `**Status:** draft | reviewed | done`. `draft` = written, not grilled; `reviewed` = grilled and agreed, not yet executed; `done` = executed. Only `done` docs get moved to `docs/9-archive/`, except feature docs that describe a feature that still ships.

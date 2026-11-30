@@ -1,7 +1,11 @@
 # pelindung-wall
 
-A local wall for Bandung's public CCTV feeds, grouped by kecamatan instead of the
-city API's arbitrary order.
+An anti-macet (anti-traffic-jam) app for people visiting Bandung: see the live roads,
+spot the jam, take another way. Visitors first, locals second. Why and for whom:
+[`docs/0-strategy.md`](docs/0-strategy.md).
+
+Today it is a local wall of the city's public CCTV feeds, grouped by kecamatan instead
+of the city API's arbitrary order. Route suggestions are planned, not built.
 
 Runs on `python3`, no dependencies, no accounts, nothing recorded.
 

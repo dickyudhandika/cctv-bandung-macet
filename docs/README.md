@@ -18,6 +18,8 @@ docs/
 
 The numbers are the pipeline stage, shared by folders and files: `0` strategy → `1` ideas → `2` plans → `3` features (the catalog `3-features.md` sits beside its `3-features/` folder) → `4` live contract requests → `9` archive. Explorers list folders before files, so the numbers order each group. `README.md` stays unnumbered so GitHub renders it. Use `5-`…`8-` for anything new that belongs between building and archiving.
 
+Market research that feeds ideas lives outside this tree, in [`../competitor-profiles/`](../competitor-profiles/_summary.md). It is evidence, not a spec.
+
 Start at [`0-strategy.md`](0-strategy.md) for *what and why*. Feature detail lives in [`3-features/`](3-features/) — the catalog is [`3-features.md`](3-features.md). Anything not yet decided starts in [`1-ideas/`](1-ideas/README.md).
 
 ## The pipeline
