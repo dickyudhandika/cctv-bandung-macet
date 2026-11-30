@@ -4,59 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bandung CCTV wall</title>
+<script>
+  var wallTheme = (function(){
+    var os = matchMedia('(prefers-color-scheme: dark)');
+    function stored(){
+      try { return localStorage.getItem('wall-theme') || 'auto'; } catch(e){ return 'auto'; }
+    }
+    function apply(choice){
+      if(choice !== 'light' && choice !== 'dark') choice = 'auto';
+      var dark = choice === 'dark' || (choice === 'auto' && os.matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.themeChoice = choice;
+      return choice;
+    }
+    apply(stored());
+    os.addEventListener('change', function(){
+      if(stored() === 'auto') apply('auto');
+    });
+    return {apply: apply};
+  })();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <style>
   :root{
-    --bg:#0a0c0f; --panel:#101419; --line:#1d242c; --text:#e6edf3;
-    --dim:#7d8b99; --live:#3ddc84; --dead:#e5534b; --accent:#59a6ff;
+    color-scheme:light;
+    --color-background:#FFFFFF;
+    --color-foreground:#0A0A0A;
+    --color-secondary:#525252;
+    --color-muted:#F4F4F4;
+    --color-border:#DEDEDE;
+    --color-border-strong:#8A8A8A;
+    --color-muted-foreground:#595959;
+    --color-primary:#0A0A0A;
+    --color-primary-foreground:#FFFFFF;
+    --color-destructive:#A31515;
+    --color-video-frame:#000000;
+    --color-video-text:#F5F5F5;
+    --color-video-muted:#A3A3A3;
+    --color-video-scrim:rgba(0,0,0,.86);
+    --color-video-pulse:rgba(245,245,245,.45);
+    --color-video-error:#FF7A7A;
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --color-background:#0A0A0A;
+    --color-foreground:#F5F5F5;
+    --color-secondary:#A3A3A3;
+    --color-muted:#171717;
+    --color-border:#2E2E2E;
+    --color-border-strong:#5C5C5C;
+    --color-muted-foreground:#A3A3A3;
+    --color-primary:#F5F5F5;
+    --color-primary-foreground:#0A0A0A;
+    --color-destructive:#FF7A7A;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{
-    background:var(--bg); color:var(--text);
+    background:var(--color-background); color:var(--color-foreground);
     font:13px/1.4 ui-sans-serif,-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
     display:flex; flex-direction:column;
   }
   header{
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-    padding:10px 14px; border-bottom:1px solid var(--line);
-    background:rgba(10,12,15,.92); backdrop-filter:blur(8px);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:12px 16px; border-bottom:1px solid var(--color-border);
+    background:color-mix(in srgb, var(--color-background) 92%, transparent);
+    backdrop-filter:blur(8px);
     position:sticky; top:0; z-index:10;
   }
   .brand{display:flex; align-items:baseline; gap:8px; margin-right:4px}
-  .brand b{font-size:12px; letter-spacing:.14em; text-transform:uppercase}
-  .brand span{color:var(--dim); font-size:11px}
-  .stat{font-variant-numeric:tabular-nums; color:var(--dim); font-size:11px;
+  .brand b{font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase}
+  .brand span{color:var(--color-muted-foreground); font-size:11px}
+  .stat{font-variant-numeric:tabular-nums; color:var(--color-muted-foreground); font-size:11px;
         letter-spacing:.06em; text-transform:uppercase}
-  .stat i{color:var(--live); font-style:normal}
+  .stat i{color:var(--color-foreground); font-style:normal}
+  .stat.bad{color:var(--color-destructive)}
   .grow{flex:1}
-  .regions{
-    flex-basis:100%; display:flex; gap:5px; overflow-x:auto; padding:6px 0 1px;
-    border-top:1px solid rgba(255,255,255,.045); margin-top:2px;
-    scrollbar-width:thin; scrollbar-color:#26313c transparent;
+  .filter-row{
+    flex-basis:100%; display:flex; align-items:center; gap:8px; min-width:0;
+    border-top:1px solid var(--color-border); padding-top:8px;
   }
-  .regions::-webkit-scrollbar{height:4px}
-  .regions::-webkit-scrollbar-thumb{background:#26313c; border-radius:2px}
+  .corridor-chips{
+    flex:1; min-width:0; display:flex; gap:4px; overflow-x:auto;
+    scrollbar-width:thin; scrollbar-color:var(--color-border-strong) transparent;
+  }
+  .corridor-chips::-webkit-scrollbar{height:4px}
+  .corridor-chips::-webkit-scrollbar-thumb{background:var(--color-border-strong); border-radius:2px}
+  .kec-filter{display:flex; align-items:center; gap:8px; flex:none}
+  .kec-filter span{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-muted-foreground)}
+  .kec-filter select{font-size:11px; padding:4px 8px; max-width:170px}
   .chip{
-    flex:none; background:transparent; border:1px solid var(--line); color:#96a5b4;
-    border-radius:99px; padding:3px 9px; font-size:10.5px; letter-spacing:.02em;
+    flex:none; background:transparent; border:1px solid var(--color-border); color:var(--color-muted-foreground);
+    border-radius:9999px; padding:4px 10px; font-family:inherit; font-size:11px; font-weight:500; letter-spacing:.02em;
     white-space:nowrap; cursor:pointer; line-height:1.5;
+    transition:background-color 120ms cubic-bezier(0.16,1,0.3,1), border-color 120ms cubic-bezier(0.16,1,0.3,1), color 120ms cubic-bezier(0.16,1,0.3,1);
   }
-  .chip:hover{color:var(--text); border-color:#33404d}
-  .chip.on{background:#e6edf3; border-color:#e6edf3; color:#0a0c0f}
-  .chip b{font-weight:600; font-variant-numeric:tabular-nums; opacity:.65; margin-left:5px}
+  .chip:hover{color:var(--color-foreground); border-color:var(--color-border-strong)}
+  .chip.on{background:var(--color-primary); border-color:var(--color-primary); color:var(--color-primary-foreground)}
+  .chip b{font-weight:600; font-variant-numeric:tabular-nums; opacity:.65; margin-left:4px}
   input[type=search],select,button{
-    background:var(--panel); color:var(--text); border:1px solid var(--line);
-    border-radius:6px; padding:6px 9px; font:inherit; font-size:12px; outline:none;
+    background:transparent; color:var(--color-foreground); border:1px solid var(--color-border-strong);
+    border-radius:6px; padding:8px 12px; font:inherit; font-size:12px; outline:none;
+    transition:background-color 120ms cubic-bezier(0.16,1,0.3,1), border-color 120ms cubic-bezier(0.16,1,0.3,1);
   }
-  input[type=search]{min-width:190px}
-  input[type=search]:focus,select:focus{border-color:#2f3a46}
+  input[type=search]{min-width:190px; background:var(--color-background)}
+  input[type=search]::placeholder{color:var(--color-muted-foreground)}
+  input[type=search]:hover,select:hover,button:hover{background:var(--color-muted)}
+  input[type=search]:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visible{
+    outline:2px solid var(--color-primary); outline-offset:2px;
+  }
   button{cursor:pointer}
-  button:hover{border-color:#33404d}
-  button:disabled{opacity:.35; cursor:default}
-  .toggle{display:flex; align-items:center; gap:7px; color:var(--dim); font-size:11px;
+  button:disabled{opacity:.5; cursor:not-allowed; pointer-events:none}
+  .toggle{display:flex; align-items:center; gap:8px; color:var(--color-muted-foreground); font-size:11px;
           letter-spacing:.06em; text-transform:uppercase; cursor:pointer; user-select:none}
-  .toggle input{accent-color:var(--live)}
+  .toggle input{accent-color:var(--color-primary)}
   main{flex:1; padding:12px; overflow:auto}
   #grid{
     display:grid; gap:8px; height:100%;
@@ -64,31 +125,36 @@
     grid-auto-rows:minmax(0,1fr);
   }
   .tile{
-    position:relative; background:#000; border:1px solid var(--line);
+    position:relative; background:var(--color-video-frame); border:1px solid var(--color-border);
     border-radius:6px; overflow:hidden; min-height:90px; cursor:zoom-in;
   }
   #grid.soloing{grid-template-columns:1fr; grid-template-rows:1fr}
   #grid.soloing .tile{display:none}
-  #grid.soloing .tile.solo{display:block; cursor:zoom-out; border-color:#2b3540}
-  .tile video{width:100%; height:100%; object-fit:contain; display:block; background:#000}
+  #grid.soloing .tile.solo{display:block; cursor:zoom-out; border-color:var(--color-border-strong)}
+  .tile video{width:100%; height:100%; object-fit:contain; display:block; background:var(--color-video-frame)}
   .bar{
-    position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; gap:7px;
-    padding:6px 8px 5px; background:linear-gradient(transparent,rgba(0,0,0,.86) 45%);
-    font-size:10.5px; letter-spacing:.05em; color:#cfd8e3;
+    position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; gap:8px;
+    padding:8px; background:linear-gradient(transparent,var(--color-video-scrim) 45%);
+    font-size:11px; letter-spacing:.05em; color:var(--color-video-text);
     pointer-events:none;
   }
-  .labels{display:flex; flex-direction:column; min-width:0; gap:1px}
-  .labels .kec{font-size:8.5px; letter-spacing:.11em; text-transform:uppercase; color:#8ba0b4}
+  .labels{display:flex; flex-direction:column; min-width:0}
+  .labels .kec{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-video-muted)}
   .labels .name{font-size:11px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .dot{width:6px; height:6px; border-radius:50%; background:var(--dead); flex:none}
-  .dot.on{background:var(--live); box-shadow:0 0 0 0 rgba(61,220,132,.55); animation:pulse 2.4s infinite}
-  @keyframes pulse{70%{box-shadow:0 0 0 6px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
-  .err{position:absolute; inset:0; display:grid; place-items:center; color:#5c6b7a;
-       font-size:10.5px; letter-spacing:.12em; text-transform:uppercase}
-  .empty{grid-column:1/-1; display:grid; place-items:center; color:var(--dim);
+  .dot{width:6px; height:6px; border-radius:50%; background:transparent; border:1px solid var(--color-video-muted); flex:none}
+  .dot.on{background:var(--color-video-text); border-color:var(--color-video-text);
+          box-shadow:0 0 0 0 var(--color-video-pulse); animation:pulse 2.4s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .err{position:absolute; inset:0; display:grid; place-items:center; color:var(--color-video-muted);
+       font-size:11px; letter-spacing:.12em; text-transform:uppercase}
+  .err.bad{color:var(--color-video-error)}
+  .empty{grid-column:1/-1; display:grid; place-items:center; color:var(--color-muted-foreground);
          font-size:12px; letter-spacing:.1em; text-transform:uppercase}
-  .busy{color:var(--accent)}
-  @media (max-width:700px){ input[type=search]{min-width:120px} main{padding:8px} #grid{gap:4px} }
+  .busy{color:var(--color-foreground)}
+  @media (max-width:700px){
+    input[type=search]{min-width:120px} main{padding:8px} #grid{gap:4px}
+    .kec-filter span{display:none} .kec-filter select{max-width:130px}
+  }
 </style>
 </head>
 <body>
@@ -109,8 +175,17 @@
   <button id="pageBtn" title="page">1 / 1</button>
   <button id="next" title="next page">→</button>
   <button id="refresh" title="re-check which cameras are live">⟳</button>
+  <button id="theme" title="Theme: auto, light, dark">Theme: auto</button>
   <label class="toggle"><input id="cycle" type="checkbox"> auto</label>
-  <div class="regions" id="regions"></div>
+  <div class="filter-row">
+    <div class="corridor-chips" id="corridor-chips" role="group" aria-label="Corridors"></div>
+    <label class="kec-filter">
+      <span>Kecamatan</span>
+      <select id="kecamatan" title="Filter by kecamatan">
+        <option value="ALL">All kecamatan</option>
+      </select>
+    </label>
+  </div>
 </header>
 
 <main><div id="grid"></div></main>
@@ -123,13 +198,17 @@ const sizeSel = document.getElementById('size');
 const liveOnly = document.getElementById('liveOnly');
 const cycleBox = document.getElementById('cycle');
 const pageBtn = document.getElementById('pageBtn');
+const themeBtn = document.getElementById('theme');
+const kecSel = document.getElementById('kecamatan');
 
-let cams = [], filtered = [], page = 0, players = [], cycleTimer = null, region = 'ALL';
+let cams = [], corridors = [], filtered = [], page = 0, players = [], cycleTimer = null;
+let corridor = 'ALL', region = 'ALL';
 
 function colsFor(n){ return Math.ceil(Math.sqrt(n)); }
 
 function setStat(extra=''){
   const on = cams.filter(c => c.live).length;
+  stat.classList.remove('bad');
   stat.innerHTML = `<i>${on}</i> live · ${cams.length} listed${extra? ' · '+extra : ''}`;
 }
 
@@ -138,54 +217,114 @@ function regionNames(){
   return [...set].sort((a,b) => a.localeCompare(b));
 }
 
-function buildRegions(){
-  const box = document.getElementById('regions');
-  const pool = cams.filter(c => !liveOnly.checked || c.live);
-  const counts = {};
-  pool.forEach(c => counts[c.kecamatan] = (counts[c.kecamatan]||0) + 1);
-  const names = regionNames();
-  const total = pool.length;
+function poolCameras(){
+  return cams.filter(c => !liveOnly.checked || c.live);
+}
+
+function countsFor(pool){
+  const corridorCounts = {}, regionCounts = {};
+  pool.forEach(c => {
+    (c.corridors || []).forEach(id => corridorCounts[id] = (corridorCounts[id]||0) + 1);
+    const name = c.kecamatan || 'Tanpa lokasi';
+    regionCounts[name] = (regionCounts[name]||0) + 1;
+  });
+  return {corridorCounts, regionCounts};
+}
+
+function reconcileFilters(corridorCounts, regionCounts){
+  if(corridor !== 'ALL' && !corridorCounts[corridor]) corridor = 'ALL';
+  if(region !== 'ALL' && !regionCounts[region]) region = 'ALL';
+  if(corridor !== 'ALL' && region !== 'ALL') region = 'ALL';
+}
+
+function corridorName(id){
+  const match = corridors.find(c => c.id === id);
+  return match ? match.name : id;
+}
+
+function buildCorridors(corridorCounts){
+  const box = document.getElementById('corridor-chips');
   box.innerHTML = '';
-  const mk = (key, label, n) => {
+  corridors.forEach(cor => {
+    const n = corridorCounts[cor.id] || 0;
+    if(!n) return;
     const b = document.createElement('button');
-    b.className = 'chip' + (region === key ? ' on' : '');
-    b.innerHTML = `${label}<b>${n}</b>`;
-    b.addEventListener('click', () => { region = key; page = 0; applyFilter(); });
+    b.type = 'button';
+    b.className = 'chip' + (corridor === cor.id ? ' on' : '');
+    b.setAttribute('aria-pressed', corridor === cor.id ? 'true' : 'false');
+    b.title = corridor === cor.id ? `Clear ${cor.name}` : `Filter by ${cor.name}`;
+    b.append(document.createTextNode(cor.name));
+    const count = document.createElement('b');
+    count.textContent = n;
+    b.append(count);
+    b.addEventListener('click', () => {
+      corridor = corridor === cor.id ? 'ALL' : cor.id;
+      if(corridor !== 'ALL') region = 'ALL';
+      page = 0;
+      applyFilter();
+    });
     box.append(b);
-  };
-  mk('ALL', 'All', total);
-  names.forEach(n => { if(counts[n]) mk(n, n, counts[n]); });
+  });
   const active = box.querySelector('.chip.on');
   if(active) active.scrollIntoView({inline:'nearest', block:'nearest'});
 }
 
+function buildKecamatan(regionCounts, total){
+  const names = regionNames().filter(n => regionCounts[n]);
+  kecSel.innerHTML = '';
+  const all = document.createElement('option');
+  all.value = 'ALL';
+  all.textContent = `All kecamatan (${total})`;
+  kecSel.append(all);
+  names.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n;
+    o.textContent = `${n} (${regionCounts[n]})`;
+    kecSel.append(o);
+  });
+  kecSel.value = region;
+}
+
 async function boot(){
-  sizeSel.disabled = q.disabled = true;
+  sizeSel.disabled = q.disabled = kecSel.disabled = true;
   try{
     const r = await fetch('/api/cams');
     cams = await r.json();
   }catch(e){
     stat.textContent = 'failed to load camera list';
+    stat.classList.add('bad');
     return;
   }
-  sizeSel.disabled = q.disabled = false;
+  try{
+    const r = await fetch('/api/corridors');
+    const list = await r.json();
+    corridors = Array.isArray(list) ? list : [];
+  }catch(e){
+    corridors = [];
+  }
+  sizeSel.disabled = q.disabled = kecSel.disabled = false;
   setStat();
-  buildRegions();
   applyFilter();
 }
 
 function applyFilter(){
+  const pool = poolCameras();
+  const {corridorCounts, regionCounts} = countsFor(pool);
+  reconcileFilters(corridorCounts, regionCounts);
   const term = q.value.trim().toLowerCase();
   filtered = cams.filter(c =>
     (!liveOnly.checked || c.live) &&
+    (corridor === 'ALL' || (c.corridors || []).includes(corridor)) &&
     (region === 'ALL' || (c.kecamatan || 'Tanpa lokasi') === region) &&
     (!term || c.cctv_name.toLowerCase().includes(term) || (c.dinas||'').toLowerCase().includes(term))
   ).sort((a,b) =>
     (a.kecamatan||'').localeCompare(b.kecamatan||'') || a.cctv_name.localeCompare(b.cctv_name)
   );
   page = Math.min(page, maxPage());
-  buildRegions();
-  setStat(region === 'ALL' ? '' : `${filtered.length} shown in ${region}`);
+  buildCorridors(corridorCounts);
+  buildKecamatan(regionCounts, pool.length);
+  const label = corridor === 'ALL' ? region : corridorName(corridor);
+  setStat(label === 'ALL' ? '' : `${filtered.length} shown in ${label}`);
   render();
 }
 
@@ -195,6 +334,56 @@ function destroyPlayers(){
   players.forEach(p => { try{ p.destroy(); }catch(e){} });
   players = [];
   grid.innerHTML = '';
+}
+
+function dropPlayer(hls){
+  const index = players.indexOf(hls);
+  if(index >= 0) players.splice(index, 1);
+  try { hls.destroy(); } catch(e){}
+}
+
+function startPlayer(v, src, err, bar, attempt){
+  const hls = new Hls({
+    maxBufferLength: 6, backBufferLength: 2, enableWorker: true, lowLatencyMode: false,
+    manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2, fragLoadingMaxRetry: 2
+  });
+  let networkRetries = 0, rebuilding = false;
+  hls.loadSource(src);
+  hls.attachMedia(v);
+  hls.on(Hls.Events.MANIFEST_PARSED, () => {
+    err.style.display = 'none';
+    err.classList.remove('bad');
+    bar.querySelector('.dot').classList.add('on');
+    v.play().catch(()=>{});
+  });
+  hls.on(Hls.Events.ERROR, (_, data) => {
+    if(!data.fatal) return;
+    if(data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 3){
+      networkRetries++;
+      setTimeout(() => { if(v.isConnected) hls.startLoad(); }, 1500 * networkRetries);
+      return;
+    }
+    if(data.type === Hls.ErrorTypes.MEDIA_ERROR && attempt < 3){
+      if(rebuilding) return;
+      rebuilding = true;
+      dropPlayer(hls);
+      err.textContent = 'reconnecting…';
+      err.style.display = 'grid';
+      err.classList.remove('bad');
+      bar.querySelector('.dot').classList.remove('on');
+      setTimeout(() => {
+        if(!v.isConnected) return;
+        try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
+        startPlayer(v, src, err, bar, attempt + 1);
+      }, 1500 * (attempt + 1));
+      return;
+    }
+    err.textContent = 'stream error';
+    err.style.display = 'grid';
+    err.classList.add('bad');
+    bar.querySelector('.dot').classList.remove('on');
+  });
+  players.push(hls);
 }
 
 function render(){
@@ -233,34 +422,10 @@ function render(){
     if(!cam.live) return;
     const src = '/hls?u=' + encodeURIComponent(cam.stream_cctv);
     setTimeout(() => {
-      if(v.videoWidth === 0 && err.style.display !== 'none'){ err.textContent = 'no signal'; }
+      if(v.isConnected && v.videoWidth === 0 && err.textContent === 'connecting…'){ err.textContent = 'no signal'; }
     }, 15000);
     if(window.Hls && Hls.isSupported()){
-      const hls = new Hls({
-        maxBufferLength: 6, backBufferLength: 2, enableWorker: true, lowLatencyMode: false,
-        manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2, fragLoadingMaxRetry: 2
-      });
-      let retries = 0;
-      hls.loadSource(src);
-      hls.attachMedia(v);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        err.style.display = 'none';
-        v.play().catch(()=>{});
-      });
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        if(!data.fatal) return;
-        if(retries < 3 && (data.type === Hls.ErrorTypes.NETWORK_ERROR || data.type === Hls.ErrorTypes.MEDIA_ERROR)){
-          retries++;
-          setTimeout(() => {
-            if(data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
-            else hls.recoverMediaError();
-          }, 1500 * retries);
-          return;
-        }
-        err.textContent = 'stream error'; err.style.display = 'grid';
-        bar.querySelector('.dot').classList.remove('on');
-      });
-      players.push(hls);
+      startPlayer(v, src, err, bar, 0);
     } else if(v.canPlayType('application/vnd.apple.mpegurl')){
       v.src = src; v.play().catch(()=>{});
       v.addEventListener('loadeddata', ()=> err.style.display='none');
@@ -292,6 +457,12 @@ function go(delta){
 
 q.addEventListener('input', ()=>{ page = 0; applyFilter(); });
 liveOnly.addEventListener('change', ()=>{ page = 0; applyFilter(); });
+kecSel.addEventListener('change', ()=>{
+  region = kecSel.value;
+  if(region !== 'ALL') corridor = 'ALL';
+  page = 0;
+  applyFilter();
+});
 sizeSel.addEventListener('change', ()=>{ page = 0; render(); });
 document.getElementById('prev').addEventListener('click', ()=> go(-1));
 document.getElementById('next').addEventListener('click', ()=> go(1));
@@ -316,6 +487,19 @@ document.addEventListener('keydown', e=>{
   if(document.activeElement === q) return;
   if(e.key === 'ArrowRight') go(1);
   if(e.key === 'ArrowLeft') go(-1);
+});
+
+function paintTheme(){
+  themeBtn.textContent = 'Theme: ' + (document.documentElement.dataset.themeChoice || 'auto');
+}
+paintTheme();
+themeBtn.addEventListener('click', ()=>{
+  const current = document.documentElement.dataset.themeChoice || 'auto';
+  const order = ['auto', 'light', 'dark'];
+  const next = order[(order.indexOf(current) + 1) % order.length];
+  try { localStorage.setItem('wall-theme', next); } catch(e){}
+  wallTheme.apply(next);
+  paintTheme();
 });
 
 boot();

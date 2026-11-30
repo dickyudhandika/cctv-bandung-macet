@@ -30,6 +30,7 @@ CTX.verify_mode = ssl.CERT_NONE
 
 CACHE = os.path.join(HERE, "cams.json")
 REGIONS = os.path.join(HERE, "regions.json")
+CORRIDORS = os.path.join(HERE, "corridors.json")
 _lock = threading.Lock()
 _state = {"cams": None, "live": {}, "checked_at": 0}
 
@@ -41,6 +42,23 @@ def load_regions():
         except Exception:
             return {}
     return {}
+
+
+def load_corridors():
+    if os.path.exists(CORRIDORS):
+        try:
+            return json.load(open(CORRIDORS))
+        except Exception:
+            return []
+    return []
+
+
+def corridors_by_camera(corridors):
+    members = {}
+    for corridor in corridors:
+        for camera_id in corridor.get("cameras", []):
+            members.setdefault(camera_id, []).append(corridor["id"])
+    return members
 
 
 def _fix_url(u: str) -> str:
@@ -141,8 +159,14 @@ class Handler(BaseHTTPRequestHandler):
             cams = load_cams(force=qs.get("refresh") == ["1"])
             live = check_live(cams, max_age=0 if qs.get("recheck") == ["1"] else 300)
             regions = load_regions()
+            members = corridors_by_camera(load_corridors())
             out = [{**c, "live": bool(live.get(c["id"])),
-                    "kecamatan": regions.get(c["id"], "Tanpa lokasi")} for c in cams]
+                    "kecamatan": regions.get(c["id"], "Tanpa lokasi"),
+                    "corridors": members.get(c["id"], [])} for c in cams]
+            return self._send(200, json.dumps(out).encode(), "application/json")
+
+        if path == "/api/corridors":
+            out = [{"id": c["id"], "name": c["name"]} for c in load_corridors()]
             return self._send(200, json.dumps(out).encode(), "application/json")
 
         if path == "/hls":

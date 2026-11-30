@@ -1,0 +1,149 @@
+[
+  {
+    "id": "tol-pasteur",
+    "name": "Tol Pasteur",
+    "cameras": [
+      "05d5d4bd-05d6-4816-9cbf-e186c41ac638",
+      "82960d1d-bf22-486a-9669-bc71a49aac25",
+      "af732654-0de4-4cd3-a95c-776923c5791a",
+      "0e298858-320f-4b71-bc2b-2a6d4cf78137",
+      "58b41f2d-7f7c-47f9-800d-3eabd236612a",
+      "7460522e-4012-4984-9018-880397cd9339",
+      "93d5f47b-3428-4bd3-a95e-8c74686beb44",
+      "454ad2b1-27ef-4180-b692-13b7d9132229"
+    ]
+  },
+  {
+    "id": "tol-buahbatu",
+    "name": "Tol Buahbatu",
+    "cameras": [
+      "64fa6d86-e15c-4052-95bd-f364682448e4",
+      "fc06df7c-a395-4da9-96b2-2a7afe6c9253",
+      "4cab0958-16d8-4ab9-a398-22b4359b2fd3",
+      "43107932-c204-473f-9513-580de1414fbe",
+      "e50702a5-3ad4-4d25-af38-1615770212af",
+      "64b25e8e-b5ab-4a9e-b471-6080acd8a5d9",
+      "b8cc2f0d-ca14-4589-afc5-a4cde37ebc1a",
+      "a2834116-bf87-43d4-8d39-1a63e4ce5806",
+      "945d6873-64dc-4990-a3c5-c5bb67e02000",
+      "4db49384-a773-404a-86c0-2c416132a149",
+      "2884dc3f-4844-4b1c-8c97-67e3b3241ea8"
+    ]
+  },
+  {
+    "id": "mohamad-toha",
+    "name": "Mohamad Toha",
+    "cameras": [
+      "fdef3985-2f87-421d-9751-93a7395aa3e0",
+      "7de3bbe4-272c-478e-ac96-ef6b05cf1d3b",
+      "53cb171c-5ca9-4b1d-90c3-3e922f1cf62b",
+      "e8e5c378-4b6e-41e3-afa3-29a32f49887e",
+      "2862828c-99c4-455d-8127-574973b00992",
+      "183520cc-6cda-4a8f-a5d6-2c374ee4ce78",
+      "aa8a910f-c0ac-498a-8171-1e44f7f2cba0",
+      "f5efcedb-c6ec-43aa-a68a-6d6886f34f2f",
+      "9f72ac68-2bfc-4445-a9d9-bcdd77e08be8",
+      "71625b20-79fa-44cb-b836-57c8969196f1"
+    ]
+  },
+  {
+    "id": "kopo",
+    "name": "Kopo",
+    "cameras": [
+      "8ae66ca5-142e-4b7a-a921-f30ef53e55b4",
+      "ca66813a-52e3-4809-bacc-d624eff1e857",
+      "8ae5aac8-8988-4ae9-8864-9eaf77d4c496",
+      "168b71b8-6209-4233-bde1-36145cc311c7",
+      "03db0d08-cfd4-457c-bd76-bb906e3ef906",
+      "a4cdd27d-94a1-4e94-a057-23ced281ecbb",
+      "f23f6010-2839-4250-9981-b6a9866bb784",
+      "7c75e340-cb4c-4b3e-af49-239c82be82b1",
+      "418d43d5-4825-4107-8af6-0417882bcbba"
+    ]
+  },
+  {
+    "id": "ledeng-setiabudi",
+    "name": "Ledeng–Setiabudi",
+    "cameras": [
+      "a186183e-0fe1-414f-896f-86300ec48e7f",
+      "84150db0-9aa6-4f9d-9d15-d76b808dde3d",
+      "b53c2c5d-e5b9-4fc4-abb1-99ce69da87d5",
+      "207f1e47-7fe3-431e-92ae-bb24dff2f008",
+      "a2ec2b75-f61b-4fc0-a509-f47b996b2216",
+      "c97b58f8-51e3-4afa-9487-987d027508f0",
+      "96d30678-1271-48d8-a917-837bfc2a3cec",
+      "caa386cc-c50a-46fa-8bdb-7cec30759302",
+      "9697a11a-1119-4d5a-a3d1-147c85acd273",
+      "1ebef5c3-5592-430f-a918-8a1abaf5f046"
+    ]
+  },
+  {
+    "id": "dago",
+    "name": "Dago",
+    "cameras": [
+      "52fe5caa-9b77-41fa-8248-fce66d5b71bc",
+      "12ec8572-6954-4997-813a-9e39e9c265f9",
+      "12203183-2195-4007-a71b-59704c988d61",
+      "20b8dd2c-8c4f-47cb-8c37-78b2d80bec0a",
+      "699dfbcd-4e9a-4c81-b2f0-b5df30adb63c",
+      "e2bb8e1f-6960-45d7-baec-dcf33d9022fe",
+      "75ee9d43-5710-4ee6-8b4d-bc1125bab64b",
+      "c0d46660-a348-4e21-8e87-592f335f92ac",
+      "e9924905-9519-480a-9099-f2f191017afe",
+      "def43ff9-4ecd-4b3e-88cf-39c4679e397a",
+      "e42b8567-0b24-4358-9aba-467062bf4eae",
+      "c33d0b30-55e0-4d16-8505-5097e6f679d1",
+      "92cacc17-dad2-45c5-b35e-91e87a040399"
+    ]
+  },
+  {
+    "id": "alun-alun-braga-asia-afrika",
+    "name": "Alun-Alun–Braga–Asia Afrika",
+    "cameras": [
+      "6f1065bd-f94a-4730-b44b-1c4896b5fed3",
+      "e5acec7b-fdde-428b-bb13-014a41fc52c1",
+      "4ebdc5dd-5476-4341-88d7-029f3d34aa79",
+      "a9f133af-7e3e-4f78-a4c3-fc193cda7539",
+      "084ba454-c736-467b-b85a-54a3e5649532",
+      "16afa3c7-8962-41f1-9584-455a44823643",
+      "abd229cf-143f-4cf6-9ab0-89bcdb63d6f0",
+      "445ac7a5-0e08-4d81-a4fb-4b96e20458c1",
+      "9b2238b8-fcb3-46e4-b299-854efaaea3d8",
+      "1169bb59-1bb4-4f92-8f8e-87d8f02d49ae",
+      "879c994c-478b-467c-b437-05445a96e564",
+      "ed109198-da3a-4d71-92d3-fbd8fb4c7f69",
+      "12441841-c7a8-488d-99ca-25aae1ac700c",
+      "e2e67c5b-c019-48e5-9d45-f6005191d6ac",
+      "5049c1a0-aeed-4e43-9e3f-5932772064a5"
+    ]
+  },
+  {
+    "id": "riau",
+    "name": "Riau",
+    "cameras": [
+      "52fe5caa-9b77-41fa-8248-fce66d5b71bc",
+      "d9c86150-eaf9-4b58-81d8-d227546a2601",
+      "9520b95f-1b95-493e-b720-ea94b37ded42",
+      "a1853bc5-9727-4cbe-9d7d-a2a5e87f2761",
+      "0b81eebb-57ac-4b65-baf5-d601ec5b8e20",
+      "22ab32d5-011a-4956-b882-7cb14354afeb",
+      "02a88a73-a9a0-437d-9219-30bd952ff51b",
+      "1c36a34e-4f20-495f-9286-bf93f68b11bf",
+      "bccfc9c4-c4c2-4fde-94be-0b656e2c6577",
+      "aa8587f0-ed04-4482-ba9e-a7528d11c546",
+      "d7f6dc2e-4545-4c4b-822e-a9db63806f18",
+      "d5dd509d-fd0b-4f9b-91bc-c0c7320201c6",
+      "92cacc17-dad2-45c5-b35e-91e87a040399"
+    ]
+  },
+  {
+    "id": "cibaduyut",
+    "name": "Cibaduyut",
+    "cameras": [
+      "86a3c665-9e39-4f31-9cd1-8e106535a178",
+      "fea3ccb1-9bce-434b-b7a3-9f89a3fa252f",
+      "727b5290-a07a-4162-8f10-01eef769fe22",
+      "60141557-2927-430e-8d60-61c60cc3f9ae"
+    ]
+  }
+]

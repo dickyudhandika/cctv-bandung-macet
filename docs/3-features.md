@@ -12,12 +12,19 @@
 - Detail: [`3-features/camera-wall/feature.md`](3-features/camera-wall/feature.md)
 - **Status:** built (2026-11-30).
 
-## Region filter — `3-features/region-filter/`
+## Corridor and region filter — `3-features/region-filter/`
 
-**Kecamatan chips with live counts, free-text search, and a live-only toggle.** Chips are rebuilt from the currently visible pool, so the counts tell you where the cameras actually are.
+**Corridor chips first, with live counts, then a kecamatan select for locals.** Chips are rebuilt from the currently visible pool, so the counts tell you where the cameras actually are; one corridor or one district is active at a time.
 
 - Detail: [`3-features/region-filter/feature.md`](3-features/region-filter/feature.md)
 - **Status:** built (2026-11-30).
+
+## Visitor corridors — `3-features/corridors/`
+
+**Toll gates and known roads as the wall's first-level filter, for visitors who don't know kecamatan.** `corridors.json` lists nine corridors in display order with their camera ids; `/api/corridors` serves that order and every camera from `/api/cams` carries its corridor ids.
+
+- Detail: [`3-features/corridors/feature.md`](3-features/corridors/feature.md)
+- **Status:** built (2026-11-30); doc `draft` — not grilled.
 
 ## Liveness probe — `3-features/liveness-probe/`
 

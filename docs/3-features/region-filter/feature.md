@@ -1,7 +1,7 @@
-# Region filter
-> Kecamatan chips, live counts, search — the wall narrowed to one district.
+# Corridor and region filter
+> Corridor chips first, a kecamatan select for locals — the wall narrowed to one way in or one district.
 
-*Rev 2026-11-30. Plan: none — shipped before the structure landed. Tasks: —.*
+*Rev 2026-11-30. Plan: none — corridor regroup split from research (`TASKS.md` Log exception). Tasks: UI3.*
 
 **Status:** done
 
@@ -9,33 +9,40 @@
 
 ## 1. What it is
 
-A strip of chips under the header: `All` plus one per kecamatan, each with the number of cameras currently in the pool. Clicking one filters the grid; the chip stays highlighted while it is active.
+A strip of corridor chips under the header: Tol Pasteur, Tol Buahbatu, Mohamad Toha, Kopo, Ledeng–Setiabudi, Dago, Alun-Alun–Braga–Asia Afrika, Riau, Cibaduyut — in the order `/api/corridors` returns, each with the number of cameras currently in the pool. Clicking one filters the grid; clicking it again clears it. A `Kecamatan` select beside the strip is the second control for locals, listing every district with cameras in the pool. One group is active at a time: a corridor or a kecamatan, never both.
 
 ## 2. How it works
 
-- `regionNames()` derives the district list from `cams`, with `Tanpa lokasi` for any camera missing a region.
-- `buildRegions()` counts the *visible* pool — after the live-only toggle, before the region filter — so the numbers answer "where are the live cameras", not "where are all the cameras".
-- The strip is rebuilt on every `applyFilter()`, which keeps counts and highlight in sync. The active chip is scrolled into view.
-- `region` is a single string: `'ALL'` or a district name. Search matches `cctv_name` and `dinas`, case-insensitively, as a substring.
-- Changing region resets `page` to 0.
-- A district with no cameras in the pool is omitted, so with `live only` checked the strip follows reality.
+- `boot()` fetches `/api/cams` and `/api/corridors`; each camera carries `corridors` (ids) and `kecamatan`.
+- `poolCameras()` applies the live-only toggle. `countsFor()` counts that pool per corridor and per kecamatan. Counts come from the pool after live-only, before the corridor/region filter and before search, so a chip answers "where are the cameras", not "what matches my search" — the same rule the kecamatan chips used.
+- `reconcileFilters()` clears an active group that has no cameras in the pool and enforces one group. A corridor that disappears can never stay active behind an empty grid.
+- `buildCorridors()` iterates the `/api/corridors` order, skips zero counts, and renders `<button class="chip" aria-pressed>`. Clicking the active chip toggles it off; clicking another sets it and clears the kecamatan.
+- `buildKecamatan()` rebuilds `<select id="kecamatan">` with `All kecamatan (total)` plus one option per district and its count. Choosing a district clears the corridor.
+- `applyFilter()` combines live-only, the active corridor (`c.corridors.includes(id)`), the active kecamatan, and the search term, then sorts by kecamatan then name. Any filter change resets `page` to 0.
+- A camera in two corridors appears under both; the Cikapayang pair is in both Dago and Riau. The count on each chip is that corridor's membership in the pool, so the corridor counts can sum above the camera total.
 
 ## 3. Surfaces
 
 | Surface | Lane | Notes |
 |---|---|---|
-| `index.html` — `#regions`, chip build and click | UI | Buttons, not links; no routing. |
-| `regions.json` — camera id → district | BACKEND | Written by `build_regions.py`; see [`../region-map/feature.md`](../region-map/feature.md). |
+| `index.html` — `#corridor-chips`, chip build and click | UI | Buttons with `aria-pressed`, not links. |
+| `index.html` — `#kecamatan` select | UI | The second control; keeps locals' district filter out of the visitor's way. |
+| `/api/corridors` — ordered `{id, name}` | BACKEND | See [`../corridors/feature.md`](../corridors/feature.md). |
+| `/api/cams` — `corridors` array on every camera | BACKEND | `[]` when the camera belongs to none. |
+| `corridors.json`, `regions.json` | BACKEND | Data; names and order are edited without UI work. |
 
 ## 4. Decisions
 
-- **Counts from the pool, not the whole list.** A chip that says 12 when only 3 are live would be a lie the user cannot see through.
-- **One chip at a time.** Multi-select would need an "any of" search and a clearer active state for little gain on 30 districts.
-- **Search includes `dinas`.** The operator name is often how a camera is known ("Dishub", "Satpol PP"), so it is searchable even though it is not displayed.
+- **Corridors first, kecamatan second.** A visitor names the entry, not the district; locals already know their kecamatan. The select keeps 30 districts out of the visitor's way.
+- **One group at a time.** Corridor and district are alternatives, never a stack. It matches the existing one-chip decision and avoids empty intersections.
+- **Counts from the pool.** Same rule as before: a chip count answers where the cameras are after live-only, not how many exist in the city.
+- **The active chip toggles off.** There is no `All` chip before the corridors, so the first chip is Tol Pasteur; clicking the highlighted chip again is the clear action.
+- **A zero corridor disappears.** A corridor with no cameras in the pool is not a filter you can click into.
+- **A hidden active district resets to All.** Keeping a filter whose option is no longer visible would show an empty grid with no explanation.
 
 ## 5. Config and ops
 
-None. The district names are whatever `regions.json` contains; `build_regions.py` pretty-prints them (`Astanaanyar` → `Astana Anyar`, camelCase split).
+None. Corridor names, order, and membership live in `corridors.json`; district names in `regions.json`. The server reads both per request, so there is no restart.
 
 ## 6. Attachments
 
