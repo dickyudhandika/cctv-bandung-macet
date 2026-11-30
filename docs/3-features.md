@@ -26,6 +26,13 @@
 - Detail: [`3-features/corridors/feature.md`](3-features/corridors/feature.md)
 - **Status:** built (2026-11-30); doc `draft` — not grilled.
 
+## Combined upstreams — `3-features/combined-sources/`
+
+**One wall over Pelindung and ATCS Dishub: 436 Pelindung cameras plus 18 ATCS-only angles, with 11 exact matches carrying an ATCS alternate stream.** The merged list is 454 cameras; ATCS adds the 2 s fMP4 Paskal, Buah Batu and Sumatera–Lembong views without replacing Pelindung.
+
+- Detail: [`3-features/combined-sources/feature.md`](3-features/combined-sources/feature.md)
+- **Status:** data, API and liveness built (2026-11-30); UI source fallback is `UI6`; doc `draft` — not grilled.
+
 ## Liveness probe — `3-features/liveness-probe/`
 
 **A feed counts as live only if its manifest parses and its newest segment has bytes.** Probes run 20 at a time, cached five minutes, and can be forced from the refresh button.

@@ -31,6 +31,7 @@ CTX.verify_mode = ssl.CERT_NONE
 CACHE = os.path.join(HERE, "cams.json")
 REGIONS = os.path.join(HERE, "regions.json")
 CORRIDORS = os.path.join(HERE, "corridors.json")
+ATCS = os.path.join(HERE, "atcs.json")
 _lock = threading.Lock()
 _state = {"cams": None, "live": {}, "checked_at": 0}
 
@@ -61,11 +62,63 @@ def corridors_by_camera(corridors):
     return members
 
 
+def load_atcs():
+    if os.path.exists(ATCS):
+        try:
+            return json.load(open(ATCS))
+        except Exception:
+            return []
+    return []
+
+
+def _name_key(name):
+    name = re.sub(r"^\s*CCTV\s+", "", name or "", flags=re.I)
+    name = re.sub(r"\(\s*IP CAM\s*\)", "", name, flags=re.I)
+    return re.sub(r"\s+", " ", name).strip().upper()
+
+
+def merged_cams(pelindung, atcs):
+    by_name = {_name_key(a["name"]): a for a in atcs if a.get("name")}
+    used = set()
+    out = []
+    for cam in pelindung:
+        atcs_cam = by_name.get(_name_key(cam["cctv_name"]))
+        streams = [{"source": "pelindung", "url": cam["stream_cctv"]}]
+        if atcs_cam:
+            streams.append({"source": "atcs", "url": atcs_cam["src"]})
+            used.add(atcs_cam["id"])
+        out.append({**cam, "streams": streams})
+    for atcs_cam in atcs:
+        if atcs_cam["id"] in used:
+            continue
+        out.append({
+            "id": "atcs-" + atcs_cam["id"],
+            "cctv_name": atcs_cam["name"],
+            "lat": str(atcs_cam["lat"]),
+            "lng": str(atcs_cam["lng"]),
+            "stream_cctv": atcs_cam["src"],
+            "dinas": "DISHUB",
+            "source": "atcs",
+            "kecamatan": atcs_cam.get("kecamatan", "Tanpa lokasi"),
+            "streams": [{"source": "atcs", "url": atcs_cam["src"]}],
+        })
+    return out
+
+
 def _fix_url(u: str) -> str:
     u = u.strip()
     if u.startswith("https:/pelindung"):
         u = "https://" + u[len("https:/"):]
     return urllib.parse.quote(u, safe=":/?&=%#@")
+
+
+URI_ATTR = re.compile(r'URI="([^"]+)"')
+
+
+def _proxy_url(url: str, base: str) -> str:
+    if not url.startswith(("http://", "https://")):
+        url = urllib.parse.urljoin(base, url)
+    return "/hls?u=" + urllib.parse.quote(url, safe="")
 
 
 def load_cams(force: bool = False):
@@ -90,25 +143,62 @@ def load_cams(force: bool = False):
     return data
 
 
-def check_one(cam):
-    url = cam["stream_cctv"]
+def _head_size(url):
+    req = urllib.request.Request(url, headers=UA, method="HEAD")
+    with urllib.request.urlopen(req, timeout=12, context=CTX) as r:
+        return int(r.headers.get("Content-Length", 0))
+
+
+def _get_size(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=12, context=CTX) as r:
+        data = r.read(65536)
+        return max(len(data), int(r.headers.get("Content-Length", 0) or 0))
+
+
+def _manifest_text(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=12, context=CTX) as r:
+        return r.read(16000).decode("utf-8", "replace")
+
+
+def check_stream(url):
     try:
-        req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=12, context=CTX) as r:
-            text = r.read(16000).decode("utf-8", "replace")
+        text = _manifest_text(url)
         if not text.startswith("#EXTM3U"):
-            return cam["id"], False
-        segs = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("#")]
-        if not segs:
-            return cam["id"], False
+            return False
         base = url.rsplit("/", 1)[0] + "/"
-        seg = segs[-1] if segs[-1].startswith("http") else urllib.parse.urljoin(base, segs[-1])
-        head = urllib.request.Request(seg, headers=UA, method="HEAD")
-        with urllib.request.urlopen(head, timeout=12, context=CTX) as r:
-            size = int(r.headers.get("Content-Length", 0))
-        return cam["id"], size > 4096
+        lines = [l.strip() for l in text.splitlines() if l.strip()]
+        if "#EXT-X-STREAM-INF" in text:
+            variants = [l for l in lines if not l.startswith("#")]
+            if not variants:
+                return False
+            child = variants[0]
+            child_url = child if child.startswith("http") else urllib.parse.urljoin(base, child)
+            text = _manifest_text(child_url)
+            base = child_url.rsplit("/", 1)[0] + "/"
+        m = re.search(r'#EXT-X-MAP:URI="([^"]+)"', text)
+        if m:
+            init = m.group(1)
+            init_url = init if init.startswith("http") else urllib.parse.urljoin(base, init)
+            if _get_size(init_url) <= 0:
+                return False
+        segs = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
+        if not segs:
+            return False
+        seg = segs[-1]
+        seg_url = seg if seg.startswith("http") else urllib.parse.urljoin(base, seg)
+        if m:
+            return _get_size(seg_url) > 4096
+        return _head_size(seg_url) > 4096
     except Exception:
-        return cam["id"], False
+        return False
+
+
+def check_one(cam):
+    streams = cam.get("streams") or [{"url": cam["stream_cctv"]}]
+    sources = [check_stream(s.get("url", "")) for s in streams]
+    return cam["id"], {"live": any(sources), "sources": sources}
 
 
 def check_live(cams, max_age=300):
@@ -156,13 +246,20 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, body, "text/html; charset=utf-8")
 
         if path == "/api/cams":
-            cams = load_cams(force=qs.get("refresh") == ["1"])
+            cams = merged_cams(load_cams(force=qs.get("refresh") == ["1"]), load_atcs())
             live = check_live(cams, max_age=0 if qs.get("recheck") == ["1"] else 300)
             regions = load_regions()
             members = corridors_by_camera(load_corridors())
-            out = [{**c, "live": bool(live.get(c["id"])),
-                    "kecamatan": regions.get(c["id"], "Tanpa lokasi"),
-                    "corridors": members.get(c["id"], [])} for c in cams]
+            out = []
+            for c in cams:
+                entry = live.get(c["id"]) or {}
+                sources = entry.get("sources") or []
+                streams = [{**s, "live": bool(sources[i]) if i < len(sources) else False}
+                           for i, s in enumerate(c.get("streams", []))]
+                out.append({**c, "live": bool(entry.get("live")),
+                            "streams": streams,
+                            "kecamatan": c.get("kecamatan") or regions.get(c["id"], "Tanpa lokasi"),
+                            "corridors": members.get(c["id"], [])})
             return self._send(200, json.dumps(out).encode(), "application/json")
 
         if path == "/api/corridors":
@@ -186,8 +283,9 @@ class Handler(BaseHTTPRequestHandler):
                 for line in text.splitlines():
                     s = line.strip()
                     if s and not s.startswith("#"):
-                        absu = s if s.startswith("http") else urllib.parse.urljoin(base, s)
-                        lines.append("/hls?u=" + urllib.parse.quote(absu, safe=""))
+                        lines.append(_proxy_url(s, base))
+                    elif "URI=" in line:
+                        lines.append(URI_ATTR.sub(lambda m: 'URI="' + _proxy_url(m.group(1), base) + '"', line))
                     else:
                         lines.append(line)
                 return self._send(200, "\n".join(lines).encode(), "application/vnd.apple.mpegurl")
@@ -199,7 +297,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     print(f"fetching camera list…", flush=True)
-    cams = load_cams()
+    cams = merged_cams(load_cams(), load_atcs())
     print(f"{len(cams)} cameras listed", flush=True)
     print(f"wall running at http://localhost:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

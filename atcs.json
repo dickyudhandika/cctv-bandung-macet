@@ -1,0 +1,263 @@
+[
+  {
+    "id": "76",
+    "name": "VID GEDEBAGE (Dari Arah Barat)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/GedeBar/index.m3u8",
+    "location": "Soekarno Hatta - Gedebage",
+    "lat": -6.93703,
+    "lng": 107.692679,
+    "kecamatan": "Cinambo"
+  },
+  {
+    "id": "77",
+    "name": "VID GEDEBAGE (Dari Arah Selatan)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/GedeSel/index.m3u8",
+    "location": "Soekarno Hatta - Gedebage",
+    "lat": -6.93703,
+    "lng": 107.692679,
+    "kecamatan": "Cinambo"
+  },
+  {
+    "id": "2",
+    "name": "SP SAMSAT",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Samsat/index.m3u8",
+    "location": "Soekarno Hatta - Ibrahim Adjie",
+    "lat": -6.945427,
+    "lng": 107.641883,
+    "kecamatan": "Kiaracondong"
+  },
+  {
+    "id": "80",
+    "name": "VID SAMSAT (Dari Arah Barat)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/SamsatBar/index.m3u8",
+    "location": "Soekarno Hatta - Ibrahim Adjie",
+    "lat": -6.945427,
+    "lng": 107.641883,
+    "kecamatan": "Kiaracondong"
+  },
+  {
+    "id": "81",
+    "name": "VID SAMSAT (Dari Arah Selatan)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/SamsatSel/index.m3u8",
+    "location": "Soekarno Hatta - Ibrahim Adjie",
+    "lat": -6.945427,
+    "lng": 107.641883,
+    "kecamatan": "Kiaracondong"
+  },
+  {
+    "id": "82",
+    "name": "VID SAMSAT (Dari Arah Utara)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/SamsatUt/index.m3u8",
+    "location": "Soekarno Hatta - Ibrahim Adjie",
+    "lat": -6.945427,
+    "lng": 107.641883,
+    "kecamatan": "Kiaracondong"
+  },
+  {
+    "id": "3",
+    "name": "SP BUAHBATU",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Buahbatu/index.m3u8",
+    "location": "Soekarno Hatta - Buah Batu",
+    "lat": -6.948012,
+    "lng": 107.633519,
+    "kecamatan": "Bandung Kidul"
+  },
+  {
+    "id": "83",
+    "name": "VID BUAH BATU (Dari Arah Timur)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/BubatTim/index.m3u8",
+    "location": "Soekarno Hatta - Buah Batu",
+    "lat": -6.948012,
+    "lng": 107.633519,
+    "kecamatan": "Bandung Kidul"
+  },
+  {
+    "id": "85",
+    "name": "VID BUAH BATU (Dari Arah Barat)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/BubatBar/index.m3u8",
+    "location": "Soekarno Hatta - Buah Batu",
+    "lat": -6.948012,
+    "lng": 107.633519,
+    "kecamatan": "Bandung Kidul"
+  },
+  {
+    "id": "86",
+    "name": "VID BUAH BATU (Dari Arah Utara)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/BubatUt/index.m3u8",
+    "location": "Soekarno Hatta - Buah Batu",
+    "lat": -6.948012,
+    "lng": 107.633519,
+    "kecamatan": "Bandung Kidul"
+  },
+  {
+    "id": "4",
+    "name": "SP BATUNUNGGAL",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Batununggal/index.m3u8",
+    "location": "Soekarno Hatta - Batununggal",
+    "lat": -6.949489,
+    "lng": 107.626006,
+    "kecamatan": "Lengkong"
+  },
+  {
+    "id": "88",
+    "name": "VID BATUNUNGGAL (Dari Arah Barat)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/BatuBar/index.m3u8",
+    "location": "Soekarno Hatta - Batununggal",
+    "lat": -6.949489,
+    "lng": 107.626006,
+    "kecamatan": "Lengkong"
+  },
+  {
+    "id": "15",
+    "name": "SP TAMBLONG",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Tamblong/index.m3u8",
+    "location": "Tamblong - Asia Afrika",
+    "lat": -6.921806,
+    "lng": 107.611913,
+    "kecamatan": "Lengkong"
+  },
+  {
+    "id": "16",
+    "name": "SP LIMA",
+    "src": "https://atcs-dishub.bandung.go.id:1990/SimpangLima/index.m3u8",
+    "location": "Simpang Lima - Asia Afrika",
+    "lat": -6.922399,
+    "lng": 107.617551,
+    "kecamatan": "Lengkong"
+  },
+  {
+    "id": "22",
+    "name": "SP PASIR KALIKI BARU ( IP CAM )",
+    "src": "https://atcs-dishub.bandung.go.id:1990/PaskalPTZ2/index.m3u8",
+    "location": "Pasteur - HOS Tjokroaminoto",
+    "lat": -6.900317,
+    "lng": 107.597399,
+    "kecamatan": "Cicendo"
+  },
+  {
+    "id": "107",
+    "name": "VID PASKAL - RSHS (Dari Arah Barat)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/PaskalBar/index.m3u8",
+    "location": "Pasteur - HOS Tjokroaminoto",
+    "lat": -6.900317,
+    "lng": 107.597399,
+    "kecamatan": "Cicendo"
+  },
+  {
+    "id": "108",
+    "name": "VID PASKAL - RSHS (Dari Arah Utara)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/PaskalUt/index.m3u8",
+    "location": "Pasteur - HOS Tjokroaminoto",
+    "lat": -6.900317,
+    "lng": 107.597399,
+    "kecamatan": "Cicendo"
+  },
+  {
+    "id": "109",
+    "name": "VID PASKAL - RSHS (Dari Arah Timur)",
+    "src": "https://atcs-dishub.bandung.go.id:1990/PaskalTim/index.m3u8",
+    "location": "Pasteur - HOS Tjokroaminoto",
+    "lat": -6.900317,
+    "lng": 107.597399,
+    "kecamatan": "Cicendo"
+  },
+  {
+    "id": "23",
+    "name": "SP CIPAGANTI",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Cipaganti/index.m3u8",
+    "location": "Cipaganti - Pasteur",
+    "lat": -6.900291,
+    "lng": 107.602294,
+    "kecamatan": "Coblong"
+  },
+  {
+    "id": "24",
+    "name": "SP CIHAMPELAS PTZ",
+    "src": "https://atcs-dishub.bandung.go.id:1990/CihampelasPtz/index.m3u8",
+    "location": "Cihampelas - Pasteur",
+    "lat": -6.900245,
+    "lng": 107.604242,
+    "kecamatan": "Bandung Wetan"
+  },
+  {
+    "id": "25",
+    "name": "SP CIHAMPELAS Barat",
+    "src": "https://atcs-dishub.bandung.go.id:1990/CihampelasBar/index.m3u8",
+    "location": "Cihampelas - Pasteur",
+    "lat": -6.900245,
+    "lng": 107.604242,
+    "kecamatan": "Bandung Wetan"
+  },
+  {
+    "id": "26",
+    "name": "SP CIHAMPELAS UTARA",
+    "src": "https://atcs-dishub.bandung.go.id:1990/CihampelasUt/index.m3u8",
+    "location": "Cihampelas - Pasteur",
+    "lat": -6.900245,
+    "lng": 107.604242,
+    "kecamatan": "Bandung Wetan"
+  },
+  {
+    "id": "27",
+    "name": "SP CIHAMPELAS TIMUR",
+    "src": "https://atcs-dishub.bandung.go.id:1990/CihampelasTim/index.m3u8",
+    "location": "Cihampelas - Pasteur",
+    "lat": -6.900245,
+    "lng": 107.604242,
+    "kecamatan": "Bandung Wetan"
+  },
+  {
+    "id": "34",
+    "name": "SP PAHLAWAN",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Pahlawan/index.m3u8",
+    "location": "PHH Mustofa - Pahlawan",
+    "lat": -6.89775,
+    "lng": 107.634197,
+    "kecamatan": "Cibeunying Kaler"
+  },
+  {
+    "id": "41",
+    "name": "SP CIKUTRA",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Cikutra/index.m3u8",
+    "location": "PHH Mustofa - Cikutra",
+    "lat": -6.899872,
+    "lng": 107.643426,
+    "kecamatan": "Cibeunying Kidul"
+  },
+  {
+    "id": "42",
+    "name": "SP CIMUNCANG",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Cimuncang/index.m3u8",
+    "location": "PHH Mustofa - Cimuncang",
+    "lat": -6.901719,
+    "lng": 107.649846,
+    "kecamatan": "Cibeunying Kidul"
+  },
+  {
+    "id": "43",
+    "name": "SP PADASUKA",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Padasuka/index.m3u8",
+    "location": "PHH Mustofa - Padasuka",
+    "lat": -6.901942,
+    "lng": 107.65357,
+    "kecamatan": "Cibeunying Kidul"
+  },
+  {
+    "id": "44",
+    "name": "SP CICAHEUM",
+    "src": "https://atcs-dishub.bandung.go.id:1990/Cicaheum/index.m3u8",
+    "location": "PHH Mustofa - Ahmad Yani",
+    "lat": -6.902065,
+    "lng": 107.655038,
+    "kecamatan": "Cibeunying Kidul"
+  },
+  {
+    "id": "59",
+    "name": "SP Sumatera - Lembong",
+    "src": "https://atcs-dishub.bandung.go.id:1990/SumLembong/index.m3u8",
+    "location": "Lembong - Sumatera",
+    "lat": -6.917983,
+    "lng": 107.612753,
+    "kecamatan": "Sumur Bandung"
+  }
+]

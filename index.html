@@ -8,10 +8,10 @@
   var wallTheme = (function(){
     var os = matchMedia('(prefers-color-scheme: dark)');
     function stored(){
-      try { return localStorage.getItem('wall-theme') || 'auto'; } catch(e){ return 'auto'; }
+      try { return localStorage.getItem('wall-theme') || 'dark'; } catch(e){ return 'dark'; }
     }
     function apply(choice){
-      if(choice !== 'light' && choice !== 'dark') choice = 'auto';
+      if(choice !== 'light' && choice !== 'auto') choice = 'dark';
       var dark = choice === 'dark' || (choice === 'auto' && os.matches);
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.dataset.themeChoice = choice;
@@ -29,94 +29,103 @@
   :root{
     color-scheme:light;
     --color-background:#FFFFFF;
-    --color-foreground:#0A0A0A;
-    --color-secondary:#525252;
-    --color-muted:#F4F4F4;
-    --color-border:#DEDEDE;
-    --color-border-strong:#8A8A8A;
-    --color-muted-foreground:#595959;
-    --color-primary:#0A0A0A;
+    --color-foreground:#000000;
+    --color-secondary:#5C5C5C;
+    --color-muted:#F2F2F2;
+    --color-border:#D4D4D4;
+    --color-border-strong:#767676;
+    --color-muted-foreground:#4D4D4D;
+    --color-primary:#000000;
     --color-primary-foreground:#FFFFFF;
     --color-destructive:#A31515;
     --color-video-frame:#000000;
-    --color-video-text:#F5F5F5;
-    --color-video-muted:#A3A3A3;
+    --color-video-text:#E8E8E8;
+    --color-video-muted:#A0A0A0;
     --color-video-scrim:rgba(0,0,0,.86);
-    --color-video-pulse:rgba(245,245,245,.45);
-    --color-video-error:#FF7A7A;
+    --color-video-error:#FF6B6B;
+    --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --motion-fast:80ms;
   }
   :root[data-theme="dark"]{
     color-scheme:dark;
-    --color-background:#0A0A0A;
-    --color-foreground:#F5F5F5;
-    --color-secondary:#A3A3A3;
-    --color-muted:#171717;
-    --color-border:#2E2E2E;
-    --color-border-strong:#5C5C5C;
-    --color-muted-foreground:#A3A3A3;
-    --color-primary:#F5F5F5;
-    --color-primary-foreground:#0A0A0A;
-    --color-destructive:#FF7A7A;
+    --color-background:#000000;
+    --color-foreground:#E8E8E8;
+    --color-secondary:#9A9A9A;
+    --color-muted:#0F0F0F;
+    --color-border:#262626;
+    --color-border-strong:#6B6B6B;
+    --color-muted-foreground:#A0A0A0;
+    --color-primary:#E8E8E8;
+    --color-primary-foreground:#000000;
+    --color-destructive:#FF6B6B;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{
     background:var(--color-background); color:var(--color-foreground);
-    font:13px/1.4 ui-sans-serif,-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;
+    font:13px/1.4 var(--font-mono);
     display:flex; flex-direction:column;
   }
   header{
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
     padding:12px 16px; border-bottom:1px solid var(--color-border);
-    background:color-mix(in srgb, var(--color-background) 92%, transparent);
-    backdrop-filter:blur(8px);
+    background:var(--color-background);
     position:sticky; top:0; z-index:10;
   }
   .brand{display:flex; align-items:baseline; gap:8px; margin-right:4px}
-  .brand b{font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase}
-  .brand span{color:var(--color-muted-foreground); font-size:11px}
+  .brand b{font-size:13px; font-weight:600; letter-spacing:.02em; white-space:nowrap}
+  .brand .prompt{color:var(--color-muted-foreground); font-weight:400}
+  .brand .cursor{font-weight:400; margin-left:1px}
+  .brand span{color:var(--color-muted-foreground); font-size:11px; letter-spacing:.08em; text-transform:uppercase}
+  @media (prefers-reduced-motion:no-preference){
+    .brand .cursor{animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+  }
   .stat{font-variant-numeric:tabular-nums; color:var(--color-muted-foreground); font-size:11px;
-        letter-spacing:.06em; text-transform:uppercase}
+        letter-spacing:.08em; text-transform:uppercase}
   .stat i{color:var(--color-foreground); font-style:normal}
   .stat.bad{color:var(--color-destructive)}
   .grow{flex:1}
   .filter-row{
     flex-basis:100%; display:flex; align-items:center; gap:8px; min-width:0;
-    border-top:1px solid var(--color-border); padding-top:8px;
+    border-top:1px dashed var(--color-border); padding-top:8px;
   }
   .corridor-chips{
     flex:1; min-width:0; display:flex; gap:4px; overflow-x:auto;
     scrollbar-width:thin; scrollbar-color:var(--color-border-strong) transparent;
   }
   .corridor-chips::-webkit-scrollbar{height:4px}
-  .corridor-chips::-webkit-scrollbar-thumb{background:var(--color-border-strong); border-radius:2px}
+  .corridor-chips::-webkit-scrollbar-thumb{background:var(--color-border-strong)}
   .kec-filter{display:flex; align-items:center; gap:8px; flex:none}
   .kec-filter span{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-muted-foreground)}
   .kec-filter select{font-size:11px; padding:4px 8px; max-width:170px}
   .chip{
-    flex:none; background:transparent; border:1px solid var(--color-border); color:var(--color-muted-foreground);
-    border-radius:9999px; padding:4px 10px; font-family:inherit; font-size:11px; font-weight:500; letter-spacing:.02em;
-    white-space:nowrap; cursor:pointer; line-height:1.5;
-    transition:background-color 120ms cubic-bezier(0.16,1,0.3,1), border-color 120ms cubic-bezier(0.16,1,0.3,1), color 120ms cubic-bezier(0.16,1,0.3,1);
+    flex:none; background:transparent; border:1px solid var(--color-border-strong); color:var(--color-muted-foreground);
+    border-radius:0; padding:4px 8px; font-family:inherit; font-size:11px; font-weight:500; letter-spacing:.08em;
+    text-transform:uppercase; white-space:nowrap; cursor:pointer; line-height:1.5;
+    transition:background-color var(--motion-fast) linear, border-color var(--motion-fast) linear, color var(--motion-fast) linear;
   }
-  .chip:hover{color:var(--color-foreground); border-color:var(--color-border-strong)}
+  .chip:hover{color:var(--color-foreground); background:var(--color-muted)}
   .chip.on{background:var(--color-primary); border-color:var(--color-primary); color:var(--color-primary-foreground)}
-  .chip b{font-weight:600; font-variant-numeric:tabular-nums; opacity:.65; margin-left:4px}
+  .chip b{font-weight:500; font-variant-numeric:tabular-nums; opacity:.65; margin-left:6px}
   input[type=search],select,button{
     background:transparent; color:var(--color-foreground); border:1px solid var(--color-border-strong);
-    border-radius:6px; padding:8px 12px; font:inherit; font-size:12px; outline:none;
-    transition:background-color 120ms cubic-bezier(0.16,1,0.3,1), border-color 120ms cubic-bezier(0.16,1,0.3,1);
+    border-radius:0; padding:8px 12px; font:inherit; font-size:12px; outline:none;
+    transition:background-color var(--motion-fast) linear, border-color var(--motion-fast) linear;
   }
   input[type=search]{min-width:190px; background:var(--color-background)}
   input[type=search]::placeholder{color:var(--color-muted-foreground)}
   input[type=search]:hover,select:hover,button:hover{background:var(--color-muted)}
-  input[type=search]:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visible{
-    outline:2px solid var(--color-primary); outline-offset:2px;
+  input:focus-visible,select:focus-visible,button:focus-visible,.chip:focus-visible{
+    outline:1px solid var(--color-primary); outline-offset:2px;
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none !important; animation:none !important}
   }
   button{cursor:pointer}
   button:disabled{opacity:.5; cursor:not-allowed; pointer-events:none}
   .toggle{display:flex; align-items:center; gap:8px; color:var(--color-muted-foreground); font-size:11px;
-          letter-spacing:.06em; text-transform:uppercase; cursor:pointer; user-select:none}
+          letter-spacing:.08em; text-transform:uppercase; cursor:pointer; user-select:none}
   .toggle input{accent-color:var(--color-primary)}
   main{flex:1; padding:12px; overflow:auto}
   #grid{
@@ -126,30 +135,44 @@
   }
   .tile{
     position:relative; background:var(--color-video-frame); border:1px solid var(--color-border);
-    border-radius:6px; overflow:hidden; min-height:90px; cursor:zoom-in;
+    border-radius:0; overflow:hidden; min-height:90px; cursor:zoom-in; container-type:inline-size;
   }
+  .tile.off{border-style:dashed; border-color:var(--color-border-strong)}
   #grid.soloing{grid-template-columns:1fr; grid-template-rows:1fr}
   #grid.soloing .tile{display:none}
-  #grid.soloing .tile.solo{display:block; cursor:zoom-out; border-color:var(--color-border-strong)}
+  #grid.soloing .tile.solo{display:block; cursor:zoom-out; border-color:var(--color-primary)}
   .tile video{width:100%; height:100%; object-fit:contain; display:block; background:var(--color-video-frame)}
   .bar{
     position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; gap:8px;
     padding:8px; background:linear-gradient(transparent,var(--color-video-scrim) 45%);
-    font-size:11px; letter-spacing:.05em; color:var(--color-video-text);
+    font-size:11px; letter-spacing:.08em; color:var(--color-video-text);
     pointer-events:none;
   }
   .labels{display:flex; flex-direction:column; min-width:0}
   .labels .kec{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-video-muted)}
   .labels .name{font-size:11px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .dot{width:6px; height:6px; border-radius:50%; background:transparent; border:1px solid var(--color-video-muted); flex:none}
-  .dot.on{background:var(--color-video-text); border-color:var(--color-video-text);
-          box-shadow:0 0 0 0 var(--color-video-pulse); animation:pulse 2.4s infinite}
-  @keyframes pulse{70%{box-shadow:0 0 0 6px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .state{flex:none; align-self:flex-end; font-size:11px; font-weight:500; letter-spacing:.08em; color:var(--color-video-muted)}
+  .state[data-state="live"]{color:var(--color-video-text)}
+  .state[data-state="err"]{color:var(--color-video-error)}
+  @container (max-width:120px){
+    .bar{padding:4px}
+    .state,.labels .kec{display:none}
+  }
   .err{position:absolute; inset:0; display:grid; place-items:center; color:var(--color-video-muted);
        font-size:11px; letter-spacing:.12em; text-transform:uppercase}
   .err.bad{color:var(--color-video-error)}
   .empty{grid-column:1/-1; display:grid; place-items:center; color:var(--color-muted-foreground);
-         font-size:12px; letter-spacing:.1em; text-transform:uppercase}
+         font-size:12px; letter-spacing:.1em; text-transform:uppercase; --tick:8px;
+         background:
+           linear-gradient(var(--color-border-strong) 0 0) top left / var(--tick) 1px,
+           linear-gradient(var(--color-border-strong) 0 0) top left / 1px var(--tick),
+           linear-gradient(var(--color-border-strong) 0 0) top right / var(--tick) 1px,
+           linear-gradient(var(--color-border-strong) 0 0) top right / 1px var(--tick),
+           linear-gradient(var(--color-border-strong) 0 0) bottom left / var(--tick) 1px,
+           linear-gradient(var(--color-border-strong) 0 0) bottom left / 1px var(--tick),
+           linear-gradient(var(--color-border-strong) 0 0) bottom right / var(--tick) 1px,
+           linear-gradient(var(--color-border-strong) 0 0) bottom right / 1px var(--tick);
+         background-repeat:no-repeat}
   .busy{color:var(--color-foreground)}
   @media (max-width:700px){
     input[type=search]{min-width:120px} main{padding:8px} #grid{gap:4px}
@@ -159,7 +182,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><b>Bandung CCTV</b><span>pelindung.bandung.go.id</span></div>
+  <div class="brand"><b><span class="prompt">&gt; </span>pelindung<span class="cursor" aria-hidden="true">▌</span></b><span>Bandung CCTV · pelindung.bandung.go.id</span></div>
   <div class="stat" id="stat">loading…</div>
   <div class="grow"></div>
   <input id="q" type="search" placeholder="filter cameras…" autocomplete="off">
@@ -175,7 +198,7 @@
   <button id="pageBtn" title="page">1 / 1</button>
   <button id="next" title="next page">→</button>
   <button id="refresh" title="re-check which cameras are live">⟳</button>
-  <button id="theme" title="Theme: auto, light, dark">Theme: auto</button>
+  <button id="theme" title="Theme: auto, light, dark">Theme: dark</button>
   <label class="toggle"><input id="cycle" type="checkbox"> auto</label>
   <div class="filter-row">
     <div class="corridor-chips" id="corridor-chips" role="group" aria-label="Corridors"></div>
@@ -203,6 +226,7 @@ const kecSel = document.getElementById('kecamatan');
 
 let cams = [], corridors = [], filtered = [], page = 0, players = [], cycleTimer = null;
 let corridor = 'ALL', region = 'ALL';
+const WATCH_MS = 5000, STALL_MS = 15000, PAUSE_MS = 15000;
 
 function colsFor(n){ return Math.ceil(Math.sqrt(n)); }
 
@@ -255,7 +279,7 @@ function buildCorridors(corridorCounts){
     b.title = corridor === cor.id ? `Clear ${cor.name}` : `Filter by ${cor.name}`;
     b.append(document.createTextNode(cor.name));
     const count = document.createElement('b');
-    count.textContent = n;
+    count.textContent = `[${n}]`;
     b.append(count);
     b.addEventListener('click', () => {
       corridor = corridor === cor.id ? 'ALL' : cor.id;
@@ -331,15 +355,57 @@ function applyFilter(){
 function maxPage(){ return Math.max(0, Math.ceil(filtered.length / Number(sizeSel.value)) - 1); }
 
 function destroyPlayers(){
-  players.forEach(p => { try{ p.destroy(); }catch(e){} });
+  players.forEach(p => { stopWatchdog(p); try{ p.destroy(); }catch(e){} });
   players = [];
   grid.innerHTML = '';
 }
 
+function stopWatchdog(hls){
+  if(hls.__watchdog){ clearInterval(hls.__watchdog); hls.__watchdog = null; }
+}
+
 function dropPlayer(hls){
+  stopWatchdog(hls);
   const index = players.indexOf(hls);
   if(index >= 0) players.splice(index, 1);
   try { hls.destroy(); } catch(e){}
+}
+
+function resetVideo(v){
+  try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
+}
+
+const STATE_WORDS = {live: '[LIVE]', off: '[OFFLINE]', wait: '[LOADING]', err: '[ERR]'};
+function setState(bar, state){
+  const el = bar.querySelector('.state');
+  el.dataset.state = state;
+  el.textContent = STATE_WORDS[state];
+}
+
+function failPlayer(hls, err, bar){
+  stopWatchdog(hls);
+  dropPlayer(hls);
+  err.textContent = 'stream error';
+  err.style.display = 'grid';
+  err.classList.add('bad');
+  setState(bar, 'err');
+}
+
+function rebuildPlayer(hls, v, src, err, bar, attempt){
+  if(hls.__rebuilding) return;
+  if(attempt >= 3){ failPlayer(hls, err, bar); return; }
+  hls.__rebuilding = true;
+  stopWatchdog(hls);
+  dropPlayer(hls);
+  err.textContent = 'reconnecting…';
+  err.style.display = 'grid';
+  err.classList.remove('bad');
+  setState(bar, 'wait');
+  setTimeout(() => {
+    if(!v.isConnected) return;
+    resetVideo(v);
+    startPlayer(v, src, err, bar, attempt + 1);
+  }, 1500 * (attempt + 1));
 }
 
 function startPlayer(v, src, err, bar, attempt){
@@ -347,13 +413,14 @@ function startPlayer(v, src, err, bar, attempt){
     maxBufferLength: 6, backBufferLength: 2, enableWorker: true, lowLatencyMode: false,
     manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2, fragLoadingMaxRetry: 2
   });
-  let networkRetries = 0, rebuilding = false;
+  let networkRetries = 0;
+  let lastTime = -1, lastCheck = performance.now(), pausedSince = 0;
   hls.loadSource(src);
   hls.attachMedia(v);
   hls.on(Hls.Events.MANIFEST_PARSED, () => {
     err.style.display = 'none';
     err.classList.remove('bad');
-    bar.querySelector('.dot').classList.add('on');
+    setState(bar, 'live');
     v.play().catch(()=>{});
   });
   hls.on(Hls.Events.ERROR, (_, data) => {
@@ -363,26 +430,28 @@ function startPlayer(v, src, err, bar, attempt){
       setTimeout(() => { if(v.isConnected) hls.startLoad(); }, 1500 * networkRetries);
       return;
     }
-    if(data.type === Hls.ErrorTypes.MEDIA_ERROR && attempt < 3){
-      if(rebuilding) return;
-      rebuilding = true;
-      dropPlayer(hls);
-      err.textContent = 'reconnecting…';
-      err.style.display = 'grid';
-      err.classList.remove('bad');
-      bar.querySelector('.dot').classList.remove('on');
-      setTimeout(() => {
-        if(!v.isConnected) return;
-        try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
-        startPlayer(v, src, err, bar, attempt + 1);
-      }, 1500 * (attempt + 1));
-      return;
-    }
-    err.textContent = 'stream error';
-    err.style.display = 'grid';
-    err.classList.add('bad');
-    bar.querySelector('.dot').classList.remove('on');
+    if(data.type === Hls.ErrorTypes.MEDIA_ERROR){ rebuildPlayer(hls, v, src, err, bar, attempt); return; }
+    failPlayer(hls, err, bar);
   });
+  hls.__watchdog = setInterval(() => {
+    if(!v.isConnected){ stopWatchdog(hls); return; }
+    if(document.hidden){ lastTime = v.currentTime; lastCheck = performance.now(); pausedSince = 0; return; }
+    const now = performance.now();
+    if(v.ended){ rebuildPlayer(hls, v, src, err, bar, attempt); return; }
+    if(v.paused){
+      pausedSince = pausedSince || now;
+      if(now - pausedSince > PAUSE_MS){ rebuildPlayer(hls, v, src, err, bar, attempt); return; }
+      v.play().catch(()=>{});
+    } else {
+      pausedSince = 0;
+    }
+    if(v.currentTime > lastTime + 1){
+      lastTime = v.currentTime;
+      lastCheck = now;
+    } else if(now - lastCheck > STALL_MS){
+      rebuildPlayer(hls, v, src, err, bar, attempt);
+    }
+  }, WATCH_MS);
   players.push(hls);
 }
 
@@ -403,13 +472,14 @@ function render(){
 
   slice.forEach(cam => {
     const tile = document.createElement('div');
-    tile.className = 'tile';
+    tile.className = cam.live ? 'tile' : 'tile off';
     const v = document.createElement('video');
     v.muted = true; v.autoplay = true; v.playsInline = true; v.controls = false;
     const bar = document.createElement('div');
     bar.className = 'bar';
-    bar.innerHTML = `<span class="dot${cam.live?' on':''}"></span>
-      <span class="labels"><span class="kec"></span><span class="name"></span></span>`;
+    bar.innerHTML = `<span class="labels"><span class="kec"></span><span class="name"></span></span>
+      <span class="grow"></span><span class="state"></span>`;
+    setState(bar, cam.live ? 'live' : 'off');
     bar.querySelector('.kec').textContent = cam.kecamatan || '';
     bar.querySelector('.name').textContent = cam.cctv_name;
     const err = document.createElement('div');
@@ -490,11 +560,11 @@ document.addEventListener('keydown', e=>{
 });
 
 function paintTheme(){
-  themeBtn.textContent = 'Theme: ' + (document.documentElement.dataset.themeChoice || 'auto');
+  themeBtn.textContent = 'Theme: ' + (document.documentElement.dataset.themeChoice || 'dark');
 }
 paintTheme();
 themeBtn.addEventListener('click', ()=>{
-  const current = document.documentElement.dataset.themeChoice || 'auto';
+  const current = document.documentElement.dataset.themeChoice || 'dark';
   const order = ['auto', 'light', 'dark'];
   const next = order[(order.indexOf(current) + 1) % order.length];
   try { localStorage.setItem('wall-theme', next); } catch(e){}

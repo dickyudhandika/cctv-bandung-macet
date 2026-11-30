@@ -9,7 +9,7 @@
 
 ## 1. The bet
 
-People visiting Bandung lose hours to traffic they could have avoided. The city already films its roads: 436 CCTV feeds through `pelindung.bandung.go.id`, about 289 serving video at any time. But the official site plays one camera at a time, in whatever order the API returns, and assumes you already know which junction to check. A visitor doesn't.
+People visiting Bandung lose hours to traffic they could have avoided. The city already films its roads: 436 Pelindung feeds plus 29 ATCS Dishub feeds, 454 after exact-name dedupe; about 289 Pelindung feeds and 22 ATCS feeds serve video at any time. But the official site plays one camera at a time, in whatever order the API returns, and assumes you already know which junction to check. A visitor doesn't.
 
 **pelindung-wall is an anti-macet ("anti-jam") app for people visiting Bandung.** Look at the live roads, see where it is jammed, and pick another way. Outsiders first, locals second: a local already knows the shortcuts and the usual choke points, while a visitor has no one to ask and no feel for the city's layout.
 
@@ -26,12 +26,12 @@ Today's build covers job 1 only, as a wall that runs on the owner's machine. The
 
 ## 2. Rules of the game
 
-1. **Public feeds only.** The API and the streams are unauthenticated; the wall never logs in, bypasses a restriction, or retries its way around a refusal.
-2. **Play through the proxy.** The stream host only allows its own origin, so every manifest and segment goes through `/hls` on localhost. Never hotlink a stream from the browser.
-3. **Be a polite client.** Camera list cached for one hour, liveness for five minutes, probes at 20 workers or fewer, one segment HEAD per camera. Raising any of these is an owner decision.
-4. **Read-only and ephemeral.** Nothing is recorded, stored, or republished. The only files written are the camera-list cache and the region map.
-5. **One page at a time.** A page is at most 36 tiles because bandwidth is the limit: all 289 live feeds at once is roughly 38 Mbps. The grid is a window, not a wall of everything.
-6. **Liveness is a hint.** A solid ink dot means a manifest parsed and its newest segment had bytes at probe time; the tile can still fail. An offline tile keeps a hollow dot and says "offline". The UI says "offline" or "stream error" rather than pretending; a real failure — a stream error or a failed camera list — is the only red on the wall.
+1. **Public feeds only.** Pelindung and ATCS Dishub are unauthenticated public sources; the wall never logs in, bypasses a restriction, or retries its way around a refusal.
+2. **Play through the proxy.** The stream hosts only allow their own origins, so every manifest and segment goes through `/hls` on localhost. Never hotlink a stream from the browser.
+3. **Be a polite client.** Camera list cached for one hour, liveness for five minutes, probes at 20 workers or fewer, one segment check per source (HEAD for TS, a bounded GET for fMP4). Raising any of these is an owner decision.
+4. **Read-only and ephemeral.** Nothing is recorded, stored, or republished. The only files written are the camera-list cache, the region map, and the ATCS catalog.
+5. **One page at a time.** A page is at most 36 tiles because bandwidth is the limit: all live feeds at once is tens of Mbps. The grid is a window, not a wall of everything.
+6. **Liveness is a hint.** `[LIVE]` means a manifest parsed and its newest segment had bytes at probe time; the tile can still fail. An offline tile says `[OFFLINE]` and gets a dashed frame. The UI says "offline" or "stream error" rather than pretending; a real failure — a stream error or a failed camera list — is the only red on the wall.
 
 ## 3. Stages and gates
 
@@ -40,6 +40,7 @@ Today's build covers job 1 only, as a wall that runs on the owner's machine. The
 | Wall | Grid of tiles, paging, solo, auto-advance, live-only filter | The wall plays live feeds on localhost with no console errors |
 | Regions | Kecamatan chips with live counts, search, grouping | Every camera has a region; at most 3 fall back to the nearest border |
 | Corridors | Corridor chips first with live counts; kecamatan select for locals; one group at a time | The owner approves the corridor names and cameras (`OWNER1`) |
+| Combined | Pelindung + ATCS: 11 alternate streams, 18 new angles, 454 cameras, one tile each | ATCS terms (`OWNER3`) and UI source fallback (`UI6`) |
 | Hardening | TLS verification, tests for the pure helpers, reduced motion, focus rings | `TASKS.md` Phase 2 rows are all `[x]` |
 
 ## 4. Risks and kill criteria
@@ -48,6 +49,7 @@ Today's build covers job 1 only, as a wall that runs on the owner's machine. The
 - **TLS verification is off.** `server.py` uses `CERT_NONE` because the origin's chain did not verify in this environment. The proxy can therefore be pointed at a forged host; it stays bound to `127.0.0.1` for that reason. `BACKEND3` exists to close this.
 - **Coordinates are approximate.** A handful of cameras sit within a few hundred metres of a district border, so a camera can be filed one kecamatan off. The three city-edge cameras are assigned to the nearest boundary by design.
 - **Corridor names are a draft.** The nine corridors and their cameras were seeded from camera names (`BACKEND5`); the owner has not approved them (`OWNER1`). A wrong membership is a one-line data edit, not a code change.
+- **ATCS is partial and its terms are open.** 22 of 29 public ATCS streams were online at check time; 7 returned 404, and there is no exact ATCS camera for Alun-Alun 02. Its re-streaming terms were not found (`OWNER3`). The wall treats ATCS as a supplement and falls back to Pelindung, never the reverse.
 - **Rebuild depends on Nominatim.** `fetch_kec.py` is rate-limited to one request per second and can change its answers; `kec_osm.json` is committed so a normal run never needs it.
 - **Bandwidth.** A 6 × 6 page is roughly 4.7 Mbps. Watching several pages at once is not a supported mode.
 
@@ -61,11 +63,12 @@ Today's build covers job 1 only, as a wall that runs on the owner's machine. The
 | **corridor** | A way into Bandung a visitor names — a toll gate or a known road, e.g. Tol Pasteur or Dago. The wall's first-level grouping; a camera can belong to more than one. |
 | **kecamatan** | District of Kota Bandung. 30 of them; the wall's grouping for locals, one level below corridors. |
 | **wall** | The whole viewer: header controls, region chips, tile grid. |
-| **tile** | One camera in the grid: a `<video>` plus its name, district, and liveness dot. |
+| **tile** | One camera in the grid: a `<video>` plus its name, district, and bracketed status word. |
 | **page** | The slice of the filtered list currently rendered — 4 to 36 tiles. |
 | **solo** | Clicking a tile to show it alone in the grid; `Esc` returns. |
-| **liveness probe** | Fetch the HLS manifest, take the last segment, HEAD it, treat >4 KB as alive. |
-| **manifest / segment** | `.m3u8` playlist and the `.ts` chunks it lists. |
+| **liveness probe** | Fetch the manifest (following a master), check the fMP4 init and the newest segment (HEAD for TS, bounded GET for fMP4), treat >4 KB as alive. |
+| **manifest / segment** | `.m3u8` playlist and the `.ts` or fMP4 `.mp4` chunks it lists. |
+| **upstream** | A source of the camera list and streams: Pelindung or ATCS Dishub. |
 | **HLS** | HTTP Live Streaming, played with hls.js (or natively in Safari). |
 | **proxy** | `/hls` in `server.py`: fetches upstream, rewrites manifest URLs to itself, re-serves. |
 | **pelindung** | `pelindung.bandung.go.id`, the city's public camera page and the source of both API and streams. |

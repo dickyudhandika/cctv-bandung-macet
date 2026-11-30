@@ -18,6 +18,7 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
 - `index.html` — the wall: header controls, region chips, tile grid, players.
 - `regions.json` — camera id → kecamatan. `kec_osm.json` — boundary polygons. `cams.json` — cached camera list from the city API.
 - `fetch_kec.py`, `build_regions.py` — one-off scripts that rebuild the region map.
+- `fetch_atcs.py`, `atcs.json` — one-off ATCS catalog refresh and the committed camera list.
 - `docs/` — single source of truth for product and strategy. **Read first when the question is "what should we build / how does it work / what does this term mean".** Structure: [`docs/README.md`](docs/README.md).
   - `docs/0-strategy.md` — the bet, rules of the game, risks, glossary.
   - `docs/1-ideas/` — raw ideas in the owner's words, before any plan (`I##-slug.md`).
@@ -33,7 +34,7 @@ Plans in `docs/` are specs. **Execution runs from [`TASKS.md`](TASKS.md)**, wher
 | Lane | Who runs it | Owns |
 |---|---|---|
 | **UI** | the UI row in [`SETUP.md`](SETUP.md) (frontier model) | `index.html`, `DESIGN.md`, `.ds4a/` — markup, styles, the design system, client-side state, animations, page copy, tile and control behavior. |
-| **BACKEND** | the BACKEND row in [`SETUP.md`](SETUP.md) (cheap model) | `server.py`, `fetch_kec.py`, `build_regions.py`, `cams.json`, `kec_osm.json`, `regions.json`, `.gitignore`, any new config. |
+| **BACKEND** | the BACKEND row in [`SETUP.md`](SETUP.md) (cheap model) | `server.py`, `fetch_kec.py`, `build_regions.py`, `fetch_atcs.py`, `cams.json`, `atcs.json`, `kec_osm.json`, `regions.json`, `.gitignore`, any new config. |
 | **OWNER** | the human | Upstream decisions: whether to use the feeds at all, what to ask the city, repo visibility, which kecamatan matter. Agents never execute these. |
 | **Extra roles** | their rows in `SETUP.md` | What each row's **Owns** column says. |
 
@@ -165,6 +166,7 @@ python3 server.py                 # → http://localhost:8765
 python3 server.py 9000            # different port
 python3 fetch_kec.py              # refresh OSM boundaries (~35 s, 1 request/s → kec_osm.json)
 python3 build_regions.py          # re-assign every camera → regions.json
+python3 fetch_atcs.py             # refresh ATCS catalog (~45 requests, ~20 s → atcs.json)
 ```
 
 No install step, no build step, no dependencies. Tests: none yet (`BACKEND2` adds them).
@@ -172,10 +174,10 @@ No install step, no build step, no dependencies. Tests: none yet (`BACKEND2` add
 ## Conventions
 
 - **Standard library only.** `server.py` must run on a clean `python3`; a new dependency is BACKEND's call and needs an owner reason first.
-- **The wall is read-only.** No accounts, no writes from the browser, no video recorded or stored. `server.py` keeps state in memory and caches two JSON files.
+- **The wall is read-only.** No accounts, no writes from the browser, no video recorded or stored. `server.py` keeps state in memory and reads the committed JSON; the only file it writes is the camera-list cache.
 - **Be a polite client of the city.** Cache the camera list for an hour and liveness for five minutes; keep probing at 20 workers or fewer. Don't raise those without an owner decision.
 - **Source of truth for product decisions is `docs/`.** If code and `docs/` disagree, fix the code, then update `docs/`.
-- **`DESIGN.md` is generated.** The visual source of truth is `DESIGN.md`, produced by ds4a from `.ds4a/project.md` plus the `bnw` tone. Edit the overlay or the tone, then re-run `/ds4a init`; never hand-edit `DESIGN.md`.
+- **`DESIGN.md` is generated.** The visual source of truth is `DESIGN.md`, produced by ds4a from `.ds4a/project.md` plus the `terminal` tone (in the ds4a skill library). Edit the overlay or the tone, then re-run `/ds4a resolve`; never hand-edit `DESIGN.md`.
 - **Keep `docs/` current with every change.** Don't let code land ahead of docs. A new feature → a `docs/3-features/<feature>/` doc plus a `3-features.md` entry; changed behavior → edit that feature doc (and its `**Status:**`); a new secret, env var, or ops step → the relevant feature doc.
 - **Archive finished docs.** When a plan/feature doc is fully implemented (or only describes completed one-off work), move it to `docs/9-archive/` instead of deleting it. Evergreen docs (strategy, the feature catalog) stay in `docs/`.
 - **Plan docs carry a status.** Every plan/feature doc has a status line under the title: `**Status:** draft | reviewed | done`. `draft` = written, not grilled; `reviewed` = grilled and agreed, not yet executed; `done` = executed. Only `done` docs get moved to `docs/9-archive/`, except feature docs that describe a feature that still ships.

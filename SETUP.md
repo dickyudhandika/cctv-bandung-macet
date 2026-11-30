@@ -10,10 +10,10 @@ Rule 0 in [`AGENTS.md`](AGENTS.md) runs the setup interview with the [`grilling`
 
 | Role | Job | Agent | Model ID | Effort | Switch command |
 |---|---|---|---|---|---|
-| **UI** | Frontier model. What a user sees and touches: `index.html`, the grid, the controls, the tile states. | T3 Code (opencode) | `ollama-cloud/deepseek-v4.1-flash:1017` | — | `opencode -m ollama-cloud/deepseek-v4.1-flash:1017` |
-| **BACKEND** | Cheap model. Data, infrastructure, scripts, config. | T3 Code (opencode) | `ollama-cloud/deepseek-v4.1-flash:1017` | — | `opencode -m ollama-cloud/deepseek-v4.1-flash:1017` |
+| **UI** | Frontier model. What a user sees and touches: `index.html`, the grid, the controls, the tile states. | Claude Code | `claude-opus-5-5` | high | `claude --model claude-opus-5-5`, then `/effort high` |
+| **BACKEND** | Cheap model. Data, infrastructure, scripts, config. | opencode (Ollama Cloud) | `ollama-cloud/deepseek-v4.1-flash:1017` | max | `opencode -m ollama-cloud/deepseek-v4.1-flash:1017`, variant `max` |
 
-Recorded 2026-11-30 from the session that adopted this structure. One person and one agent currently run both lanes; swap the **UI** row for a frontier model before doing UI work in one, and keep the lanes separate either way.
+Re-recorded 2026-11-30 by the owner: UI moves to Claude Code on Opus 5.5 (high effort); BACKEND stays on opencode with DeepSeek V4.1 Flash 1017 via Ollama Cloud, at max effort. Keep the lanes separate.
 
 What each role owns, file by file, is the **Lanes** table in [`AGENTS.md`](AGENTS.md).
 
