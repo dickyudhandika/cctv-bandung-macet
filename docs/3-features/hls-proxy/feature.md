@@ -1,7 +1,7 @@
 # HLS proxy
 > The reason the wall can play at all: manifests and segments re-served from localhost.
 
-*Rev 2026-11-30. Plan: none. Tasks: BACKEND6.*
+*Rev 2026-12-02. Plan: none. Tasks: BACKEND6, BACKEND3.*
 
 **Status:** done
 
@@ -14,7 +14,7 @@
 ## 2. How it works
 
 - The `u` parameter must start with `http://` or `https://`; anything else is a 400.
-- Upstream is fetched with the browser-ish `User-Agent` from `UA`, a 20s timeout, and an unverified TLS context (`CERT_NONE`, `check_hostname=False`).
+- Upstream is fetched with the browser-ish `User-Agent` from `UA`, a 20s timeout, and Python's default verified TLS context (system CA store, `check_hostname=True`).
 - If the target ends in `.m3u8` or the body begins with `#EXTM3U`, the text is decoded. Every non-comment line (variant playlists and segments) and every `URI="…"` attribute in a tag (`#EXT-X-MAP`, `#EXT-X-MEDIA`, `#EXT-X-KEY`, `#EXT-X-I-FRAME-STREAM-INF`, `#EXT-X-PART`) is resolved against the manifest's directory and rewritten to `/hls?u=<fully-quoted absolute url>`. Other comments pass through.
 - Anything else (`.ts` or `.mp4` segments, fMP4 init segments) is passed through byte-for-byte with the upstream `Content-Type`.
 - Every response carries `Access-Control-Allow-Origin: *` and `Cache-Control: no-store`.
@@ -32,8 +32,8 @@
 - **Rewrite, don't redirect.** A 302 to the upstream segment would hit CORS in the player; the manifest has to come back pointing at localhost.
 - **Rewrite tag URIs too.** fMP4 HLS carries `#EXT-X-MAP:URI="init.mp4"`; leaving it untouched sends the player to localhost for the init segment and the stream never starts. The same rewrite covers keys, alternate renditions, I-frame playlists, and parts.
 - **No cache.** Segments are live; caching them would show stale video and grow disk use. `no-store` also keeps hls.js from serving a fragment twice.
-- **Accept any http(s) target.** The proxy is a localhost-only convenience, not a router; adding an allowlist would break stream hosts that move between CDNs. It does mean the process must never be exposed beyond loopback — see [`../../0-strategy.md`](../../0-strategy.md) risks and `BACKEND3`.
-- **Unverified TLS.** Kept because the origin chain did not verify here; `BACKEND3` is the task to revisit it.
+- **Accept any http(s) target.** The proxy is a localhost-only convenience, not a router; adding an allowlist would break stream hosts that move between CDNs. It does mean the process must never be exposed beyond loopback — see [`../../0-strategy.md`](../../0-strategy.md) risks.
+- **Verified TLS.** Every upstream — Pelindung, ATCS, ATCS KBB and Dishub Kab. Bandung — validates against the default CA store with hostname checking (checked 2026-12-02), so verification is no longer disabled.
 
 ## 5. Config and ops
 

@@ -23,6 +23,15 @@
     });
     return {apply: apply};
   })();
+  var wallMap = (function(){
+    var wide = matchMedia('(min-width:1024px)');
+    function apply(open){
+      document.documentElement.dataset.map = open ? 'open' : 'closed';
+      return open;
+    }
+    apply(false);
+    return {apply: apply, wide: wide};
+  })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <style>
@@ -127,9 +136,10 @@
   .toggle{display:flex; align-items:center; gap:8px; color:var(--color-muted-foreground); font-size:11px;
           letter-spacing:.08em; text-transform:uppercase; cursor:pointer; user-select:none}
   .toggle input{accent-color:var(--color-primary)}
-  main{flex:1; padding:12px; overflow:auto}
+  main{flex:1; min-height:0; display:flex; position:relative; overflow:hidden}
   #grid{
-    display:grid; gap:8px; height:100%;
+    flex:1; min-width:0; margin:12px; overflow:auto;
+    display:grid; gap:8px;
     grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));
     grid-auto-rows:minmax(0,1fr);
   }
@@ -174,15 +184,92 @@
            linear-gradient(var(--color-border-strong) 0 0) bottom right / 1px var(--tick);
          background-repeat:no-repeat}
   .busy{color:var(--color-foreground)}
+  .empty-body{display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px; text-align:center}
+  .empty-actions{display:flex; flex-wrap:wrap; justify-content:center; gap:8px}
+  #map-toggle[aria-pressed="true"]{background:var(--color-primary); border-color:var(--color-primary); color:var(--color-primary-foreground)}
+  .map-panel{
+    position:absolute; z-index:5; min-height:0; display:flex; flex-direction:column;
+    background:var(--color-background);
+  }
+  :root[data-map="closed"] .map-panel{display:none}
+  .map-tools{display:flex; align-items:center; gap:8px; padding:8px; min-width:0}
+  .map-tools + .map-tools{padding-top:0}
+  .map-sub{border-bottom:1px solid var(--color-border); padding-bottom:8px; min-height:41px}
+  .map-seg{display:flex}
+  .map-seg .chip + .chip{margin-left:-1px}
+  .map-hint{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-muted-foreground);
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+  .map-panel[data-mode="pin"] .map-hint,.map-panel[data-mode="area"] .map-radius{display:none}
+  .map-view{position:relative; flex:1; min-height:160px; overflow:hidden}
+  .map-svg{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none;
+           user-select:none; -webkit-user-select:none; cursor:crosshair}
+  .map-panel[data-mode="area"] .map-svg{cursor:default}
+  .map-panel[data-mode="area"] .map-region{cursor:pointer}
+  .map-svg.panning,.map-panel[data-mode="area"] .map-svg.panning .map-region{cursor:grabbing}
+  .map-region{fill:transparent; stroke:var(--color-border-strong)}
+  .map-region.area{stroke:var(--color-border-strong)}
+  .map-region:hover{fill:var(--color-muted)}
+  .map-region.on{fill:var(--color-muted); stroke:var(--color-primary)}
+  .map-label{fill:var(--color-muted-foreground); stroke:var(--color-background); paint-order:stroke;
+             font-family:var(--font-mono); letter-spacing:.08em; pointer-events:none}
+  .map-cams,.map-labels,.map-pin{pointer-events:none}
+  .map-cam{fill:var(--color-primary); stroke:none}
+  .map-cam.off{fill:var(--color-background); stroke:var(--color-muted-foreground)}
+  .map-svg.narrowed .map-cam{fill:var(--color-border)}
+  .map-svg.narrowed .map-cam.off{fill:var(--color-background); stroke:var(--color-border)}
+  .map-svg.narrowed .map-cam.hit{fill:var(--color-primary)}
+  .map-svg.narrowed .map-cam.hit.off{fill:var(--color-background); stroke:var(--color-primary)}
+  .map-ring{fill:none; stroke:var(--color-foreground)}
+  .map-cross{fill:none; stroke:var(--color-primary)}
+  .map-zoom{position:absolute; top:8px; right:8px; display:flex; flex-direction:column}
+  .map-zoom button{width:28px; height:28px; padding:0; background:var(--color-background); font-size:13px; line-height:1}
+  .map-zoom button:hover{background:var(--color-muted)}
+  .map-zoom button + button{margin-top:-1px}
+  .map-readout,.map-status{
+    flex:none; padding:4px 8px; border-top:1px solid var(--color-border); min-height:25px;
+    font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-muted-foreground);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .map-readout i,.map-status i{color:var(--color-foreground); font-style:normal}
+  .map-empty{position:absolute; inset:8px}
+  @media (min-width:1024px){
+    .map-panel{right:12px; bottom:12px; width:280px; max-height:calc(100% - 24px);
+               border:1px solid var(--color-border-strong); container-type:inline-size; --tick:8px;
+               background:
+                 linear-gradient(var(--color-border-strong) 0 0) top left / var(--tick) 1px,
+                 linear-gradient(var(--color-border-strong) 0 0) top left / 1px var(--tick),
+                 linear-gradient(var(--color-border-strong) 0 0) top right / var(--tick) 1px,
+                 linear-gradient(var(--color-border-strong) 0 0) top right / 1px var(--tick),
+                 linear-gradient(var(--color-border-strong) 0 0) bottom left / var(--tick) 1px,
+                 linear-gradient(var(--color-border-strong) 0 0) bottom left / 1px var(--tick),
+                 linear-gradient(var(--color-border-strong) 0 0) bottom right / var(--tick) 1px,
+                 linear-gradient(var(--color-border-strong) 0 0) bottom right / 1px var(--tick),
+                 var(--color-background);
+               background-repeat:no-repeat}
+    .map-view{flex:none; min-height:0; height:calc((100cqw - 24px) * var(--map-ratio, .978) + 24px)}
+  }
+  @media (max-width:1023px){
+    .map-panel{top:0; right:0; bottom:0; width:min(320px,100%);
+               border-left:1px solid var(--color-border-strong)}
+  }
+  .source-credit{
+    flex:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px;
+    padding:4px 16px; border-top:1px solid var(--color-border);
+    font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--color-muted-foreground);
+  }
+  .source-credit a{color:inherit; text-decoration:underline; text-underline-offset:2px}
+  .source-credit a:hover{color:var(--color-foreground)}
+  .source-credit a:focus-visible{outline:1px solid var(--color-primary); outline-offset:2px}
   @media (max-width:700px){
-    input[type=search]{min-width:120px} main{padding:8px} #grid{gap:4px}
+    input[type=search]{min-width:120px} #grid{gap:4px; margin:8px}
     .kec-filter span{display:none} .kec-filter select{max-width:130px}
+    .source-credit{padding:4px 8px}
   }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><b><span class="prompt">&gt; </span>cctv bandung macet<span class="cursor" aria-hidden="true">▌</span></b><span title="Live feeds from Pelindung and ATCS Dishub">Pelindung + ATCS Dishub</span></div>
+  <div class="brand"><b><span class="prompt">&gt; </span>cctv bandung macet<span class="cursor" aria-hidden="true">▌</span></b><span title="Live feeds from Pelindung, ATCS Dishub, ATCS KBB and Dishub Kab. Bandung">Pelindung + ATCS Dishub</span></div>
   <div class="stat" id="stat">loading…</div>
   <div class="grow"></div>
   <input id="q" type="search" placeholder="filter cameras…" autocomplete="off">
@@ -199,6 +286,7 @@
   <button id="next" title="next page">→</button>
   <button id="refresh" title="re-check which cameras are live">⟳</button>
   <button id="theme" title="Theme: auto, light, dark">Theme: dark</button>
+  <button id="map-toggle" type="button" aria-controls="map-panel" aria-pressed="false" title="Show or hide the map">[MAP]</button>
   <label class="toggle"><input id="cycle" type="checkbox"> auto</label>
   <div class="filter-row">
     <div class="corridor-chips" id="corridor-chips" role="group" aria-label="Corridors"></div>
@@ -211,7 +299,51 @@
   </div>
 </header>
 
-<main><div id="grid"></div></main>
+<main>
+  <div id="grid"></div>
+  <aside id="map-panel" class="map-panel" data-mode="pin" aria-label="Bandung Raya map">
+    <div class="map-tools">
+      <div class="map-seg" role="group" aria-label="Pick mode">
+        <button type="button" class="chip on" data-mode="pin" aria-pressed="true" title="Click the map to drop a pin">[PIN]</button>
+        <button type="button" class="chip" data-mode="area" aria-pressed="false" title="Click a district or zone">[AREA]</button>
+      </div>
+      <span class="grow"></span>
+      <button type="button" class="chip" id="map-near" title="Pin your current location">[NEAR ME]</button>
+    </div>
+    <div class="map-tools map-sub">
+      <div class="map-seg map-radius" role="group" aria-label="Pin radius">
+        <button type="button" class="chip" data-km="1" aria-pressed="false">1 km</button>
+        <button type="button" class="chip on" data-km="2" aria-pressed="true">2 km</button>
+        <button type="button" class="chip" data-km="5" aria-pressed="false">5 km</button>
+      </div>
+      <span class="map-hint">pick a district</span>
+      <span class="grow"></span>
+      <button type="button" class="chip" id="map-clear" title="Clear the map filter" hidden>[CLEAR]</button>
+    </div>
+    <div class="map-view">
+      <svg id="map-svg" class="map-svg" aria-label="Bandung Raya map: kecamatan, outer zones and cameras">
+        <g id="map-regions"></g>
+        <g id="map-labels" class="map-labels"></g>
+        <g id="map-cams" class="map-cams"></g>
+        <g id="map-pin" class="map-pin"></g>
+      </svg>
+      <div class="map-zoom" role="group" aria-label="Zoom">
+        <button type="button" id="map-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+        <button type="button" id="map-zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+        <button type="button" id="map-zoom-reset" aria-label="Reset zoom" title="Reset zoom">⟲</button>
+      </div>
+    </div>
+    <div class="map-readout" id="map-readout"></div>
+    <div class="map-status" id="map-status" role="status" aria-live="polite"></div>
+  </aside>
+</main>
+<footer class="source-credit" aria-label="Video sources">
+  <span aria-hidden="true">src:</span>
+  <span>Pelindung</span><span aria-hidden="true">·</span>
+  <span>ATCS Dishub</span><span aria-hidden="true">·</span>
+  <span>ATCS KBB (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</span><span aria-hidden="true">·</span>
+  <span>Dishub Kab. Bandung</span>
+</footer>
 
 <script>
 const grid = document.getElementById('grid');
@@ -226,7 +358,9 @@ const kecSel = document.getElementById('kecamatan');
 
 let cams = [], corridors = [], filtered = [], page = 0, players = [], cycleTimer = null;
 let corridor = 'ALL', region = 'ALL';
+let pin = null, radiusKm = 2, pinCandidates = 0;
 const WATCH_MS = 5000, STALL_MS = 15000, PAUSE_MS = 15000;
+const NEAREST_COUNT = 4, WIDEST_KM = 5;
 
 function colsFor(n){ return Math.ceil(Math.sqrt(n)); }
 
@@ -259,6 +393,23 @@ function reconcileFilters(corridorCounts, regionCounts){
   if(corridor !== 'ALL' && !corridorCounts[corridor]) corridor = 'ALL';
   if(region !== 'ALL' && !regionCounts[region]) region = 'ALL';
   if(corridor !== 'ALL' && region !== 'ALL') region = 'ALL';
+  if(pin){ corridor = 'ALL'; region = 'ALL'; }
+}
+
+function prepCams(){
+  cams.forEach(c => {
+    const lat = parseFloat(c.lat), lng = parseFloat(c.lng);
+    const ok = Number.isFinite(lat) && Number.isFinite(lng);
+    c.latNum = ok ? lat : null;
+    c.lngNum = ok ? lng : null;
+  });
+}
+
+function distanceKm(lat1, lng1, lat2, lng2){
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+  const a = Math.sin(dLat/2) ** 2 + Math.cos(lat1*rad) * Math.cos(lat2*rad) * Math.sin(dLng/2) ** 2;
+  return 2 * 6371.0088 * Math.asin(Math.sqrt(a));
 }
 
 function corridorName(id){
@@ -283,7 +434,8 @@ function buildCorridors(corridorCounts){
     b.append(count);
     b.addEventListener('click', () => {
       corridor = corridor === cor.id ? 'ALL' : cor.id;
-      if(corridor !== 'ALL') region = 'ALL';
+      if(corridor !== 'ALL'){ region = 'ALL'; pin = null; }
+      setMapNote('');
       page = 0;
       applyFilter();
     });
@@ -311,9 +463,12 @@ function buildKecamatan(regionCounts, total){
 
 async function boot(){
   sizeSel.disabled = q.disabled = kecSel.disabled = true;
+  const regionsLoad = fetch('/api/regions').then(r => r.ok ? r.json() : Promise.reject(r.status));
+  regionsLoad.catch(() => {});
   try{
     const r = await fetch('/api/cams');
     cams = await r.json();
+    prepCams();
   }catch(e){
     stat.textContent = 'failed to load camera list';
     stat.classList.add('bad');
@@ -328,6 +483,11 @@ async function boot(){
   }
   sizeSel.disabled = q.disabled = kecSel.disabled = false;
   setStat();
+  try{
+    initMap(await regionsLoad);
+  }catch(e){
+    mapUnavailable();
+  }
   applyFilter();
 }
 
@@ -336,20 +496,73 @@ function applyFilter(){
   const {corridorCounts, regionCounts} = countsFor(pool);
   reconcileFilters(corridorCounts, regionCounts);
   const term = q.value.trim().toLowerCase();
-  filtered = cams.filter(c =>
-    (!liveOnly.checked || c.live) &&
-    (corridor === 'ALL' || (c.corridors || []).includes(corridor)) &&
-    (region === 'ALL' || (c.kecamatan || 'Tanpa lokasi') === region) &&
-    (!term || c.cctv_name.toLowerCase().includes(term) || (c.dinas||'').toLowerCase().includes(term))
-  ).sort((a,b) =>
-    (a.kecamatan||'').localeCompare(b.kecamatan||'') || a.cctv_name.localeCompare(b.cctv_name)
-  );
+  const matchesTerm = c => !term || c.cctv_name.toLowerCase().includes(term) || (c.dinas||'').toLowerCase().includes(term);
+  if(pin){
+    const near = pool
+      .filter(c => c.latNum !== null && matchesTerm(c))
+      .map(c => ({cam: c, km: distanceKm(pin.lat, pin.lng, c.latNum, c.lngNum)}))
+      .sort((a,b) => a.km - b.km || a.cam.cctv_name.localeCompare(b.cam.cctv_name));
+    pinCandidates = near.length;
+    const hits = pin.nearest ? near.slice(0, NEAREST_COUNT) : near.filter(n => n.km <= radiusKm);
+    pin.reachKm = pin.nearest && hits.length ? hits[hits.length - 1].km : radiusKm;
+    filtered = hits.map(n => n.cam);
+  } else {
+    filtered = pool.filter(c =>
+      (corridor === 'ALL' || (c.corridors || []).includes(corridor)) &&
+      (region === 'ALL' || (c.kecamatan || 'Tanpa lokasi') === region) &&
+      matchesTerm(c)
+    ).sort((a,b) =>
+      (a.kecamatan||'').localeCompare(b.kecamatan||'') || a.cctv_name.localeCompare(b.cctv_name)
+    );
+  }
   page = Math.min(page, maxPage());
   buildCorridors(corridorCounts);
   buildKecamatan(regionCounts, pool.length);
-  const label = corridor === 'ALL' ? region : corridorName(corridor);
-  setStat(label === 'ALL' ? '' : `${filtered.length} shown in ${label}`);
+  if(pin){
+    setStat(pin.nearest
+      ? `${filtered.length} nearest within ${formatKm(pin.reachKm)} km`
+      : `${filtered.length} shown within ${radiusKm} km`);
+  } else {
+    const label = corridor === 'ALL' ? region : corridorName(corridor);
+    setStat(label === 'ALL' ? '' : `${filtered.length} shown in ${label}`);
+  }
   render();
+  paintMapState(term);
+}
+
+function formatKm(km){ return km < 10 ? km.toFixed(1) : String(Math.round(km)); }
+
+function emptyState(){
+  const box = document.createElement('div');
+  box.className = 'empty';
+  const body = document.createElement('div');
+  body.className = 'empty-body';
+  const msg = document.createElement('span');
+  body.append(msg);
+  box.append(body);
+  if(!pin || pin.nearest || !pinCandidates){
+    msg.textContent = 'no cameras match';
+    return box;
+  }
+  msg.textContent = `no cameras within ${radiusKm} km of the pin`;
+  const actions = document.createElement('div');
+  actions.className = 'empty-actions';
+  if(radiusKm < WIDEST_KM){
+    const widen = document.createElement('button');
+    widen.type = 'button';
+    widen.className = 'chip';
+    widen.textContent = `widen to ${WIDEST_KM} km`;
+    widen.addEventListener('click', () => { setRadius(WIDEST_KM); });
+    actions.append(widen);
+  }
+  const nearest = document.createElement('button');
+  nearest.type = 'button';
+  nearest.className = 'chip';
+  nearest.textContent = `nearest ${Math.min(NEAREST_COUNT, pinCandidates)}`;
+  nearest.addEventListener('click', () => { pin.nearest = true; page = 0; applyFilter(); });
+  actions.append(nearest);
+  body.append(actions);
+  return box;
 }
 
 function maxPage(){ return Math.max(0, Math.ceil(filtered.length / Number(sizeSel.value)) - 1); }
@@ -466,7 +679,7 @@ function render(){
   pageBtn.textContent = `${filtered.length? page+1 : 0} / ${filtered.length? maxPage()+1 : 0}`;
 
   if(!slice.length){
-    grid.innerHTML = '<div class="empty">no cameras match</div>';
+    grid.append(emptyState());
     return;
   }
 
@@ -480,7 +693,7 @@ function render(){
     bar.innerHTML = `<span class="labels"><span class="kec"></span><span class="name"></span></span>
       <span class="grow"></span><span class="state"></span>`;
     setState(bar, cam.live ? 'live' : 'off');
-    bar.querySelector('.kec').textContent = cam.kecamatan || '';
+    bar.querySelector('.kec').textContent = cam.regionLabel || cam.kecamatan || '';
     bar.querySelector('.name').textContent = cam.cctv_name;
     const err = document.createElement('div');
     err.className = 'err';
@@ -516,7 +729,7 @@ function solo(tile){
 }
 
 document.addEventListener('keydown', e=>{
-  if(e.key === 'Escape' && soloTile) solo(soloTile);
+  if(e.key === 'Escape' && soloTile){ solo(null); e.stopImmediatePropagation(); }
 });
 
 function go(delta){
@@ -529,7 +742,8 @@ q.addEventListener('input', ()=>{ page = 0; applyFilter(); });
 liveOnly.addEventListener('change', ()=>{ page = 0; applyFilter(); });
 kecSel.addEventListener('change', ()=>{
   region = kecSel.value;
-  if(region !== 'ALL') corridor = 'ALL';
+  if(region !== 'ALL'){ corridor = 'ALL'; pin = null; }
+  setMapNote('');
   page = 0;
   applyFilter();
 });
@@ -542,6 +756,8 @@ document.getElementById('refresh').addEventListener('click', async (e)=>{
   try{
     const r = await fetch('/api/cams?recheck=1');
     cams = await r.json();
+    prepCams();
+    buildMarkers();
     setStat('rechecked');
     page = 0; applyFilter();
   }catch(err){}
@@ -570,6 +786,454 @@ themeBtn.addEventListener('click', ()=>{
   try { localStorage.setItem('wall-theme', next); } catch(e){}
   wallTheme.apply(next);
   paintTheme();
+});
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const KM_PER_LAT = 110.574, MAX_ZOOM = 16, FIT_PAD_PX = 12, HIT_PX = 6, STACK_PX = 3, NEAR_PAD_DEG = 0.05;
+const LABEL_ANCHOR = {PASTEUR: 'end', DAGO: 'start', PADALARANG: 'start'};
+const mapPanel = document.getElementById('map-panel');
+const mapToggle = document.getElementById('map-toggle');
+const mapSvg = document.getElementById('map-svg');
+const mapRegionsG = document.getElementById('map-regions');
+const mapLabelsG = document.getElementById('map-labels');
+const mapCamsG = document.getElementById('map-cams');
+const mapPinG = document.getElementById('map-pin');
+const mapReadout = document.getElementById('map-readout');
+const mapStatus = document.getElementById('map-status');
+const mapClear = document.getElementById('map-clear');
+const mapNear = document.getElementById('map-near');
+
+let geo = null, mapView = {zoom: 1, cx: 0, cy: 0}, mapUnits = 0;
+let regionPaths = [], camPoints = [], mapMode = 'pin', mapNote = '', geoToken = 0, mapDrag = null;
+
+function svgEl(tag, attrs){
+  const el = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs || {}).forEach(([k, v]) => el.setAttribute(k, v));
+  return el;
+}
+
+function project(lng, lat){
+  return [(lng - geo.bounds[0]) * geo.kmPerLng, (geo.bounds[3] - lat) * KM_PER_LAT];
+}
+
+function unproject(x, y){
+  return {lng: geo.bounds[0] + x / geo.kmPerLng, lat: geo.bounds[3] - y / KM_PER_LAT};
+}
+
+function initMap(data){
+  if(!data || !Array.isArray(data.bounds) || !Array.isArray(data.regions)) throw new Error('bad regions');
+  const [minLng, minLat, maxLng, maxLat] = data.bounds;
+  const kmPerLng = 111.32 * Math.cos((minLat + maxLat) / 2 * Math.PI / 180);
+  geo = {bounds: data.bounds, kmPerLng, landmarks: data.landmarks || [],
+         w: (maxLng - minLng) * kmPerLng, h: (maxLat - minLat) * KM_PER_LAT};
+  geo.fit = drawnExtent(data.regions);
+  mapPanel.style.setProperty('--map-ratio', (geo.fit.h / geo.fit.w).toFixed(4));
+  const regions = [...data.regions].sort((a,b) => (a.kind === 'area' ? 0 : 1) - (b.kind === 'area' ? 0 : 1));
+  mapRegionsG.replaceChildren();
+  regionPaths = regions.map(r => {
+    const d = (r.rings || []).map(ring =>
+      'M' + ring.map(([lng, lat]) => project(lng, lat).map(n => n.toFixed(3)).join(',')).join('L') + 'Z'
+    ).join('');
+    const path = svgEl('path', {d, class: 'map-region' + (r.kind === 'area' ? ' area' : '')});
+    path.dataset.region = r.name;
+    mapRegionsG.append(path);
+    return path;
+  });
+  mapLabelsG.replaceChildren();
+  geo.landmarks.forEach(l => {
+    const [x, y] = project(l.center[0], l.center[1]);
+    const text = svgEl('text', {class: 'map-label', x: x.toFixed(3), y: y.toFixed(3),
+                                'text-anchor': LABEL_ANCHOR[l.name] || 'middle', 'dominant-baseline': 'middle'});
+    text.textContent = l.name;
+    mapLabelsG.append(text);
+  });
+  buildMarkers();
+  mapView = homeView();
+  mapUnits = 0;
+  paintView();
+  paintReadout();
+}
+
+function drawnExtent(regions){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  regions.forEach(r => (r.rings || []).forEach(ring => ring.forEach(([lng, lat]) => {
+    const [x, y] = project(lng, lat);
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  })));
+  if(!(x1 > x0 && y1 > y0)){ x0 = 0; y0 = 0; x1 = geo.w; y1 = geo.h; }
+  return {cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0};
+}
+
+function homeView(){
+  return {zoom: 1, cx: geo.fit.cx, cy: geo.fit.cy};
+}
+
+function mapUnavailable(){
+  geo = null;
+  const view = mapPanel.querySelector('.map-view');
+  view.replaceChildren();
+  const box = document.createElement('div');
+  box.className = 'empty map-empty';
+  box.textContent = 'map unavailable';
+  view.append(box);
+  mapNear.disabled = true;
+}
+
+function buildMarkers(){
+  if(!geo) return;
+  mapCamsG.replaceChildren();
+  camPoints = cams.filter(c => c.latNum !== null).map(c => {
+    const [x, y] = project(c.lngNum, c.latNum);
+    const el = svgEl('rect', {class: 'map-cam' + (c.live ? '' : ' off')});
+    mapCamsG.append(el);
+    return {cam: c, x, y, el};
+  });
+  mapUnits = 0;
+  paintView();
+}
+
+function mapSize(){
+  const r = mapSvg.getBoundingClientRect();
+  return [r.width, r.height];
+}
+
+function unitsPerPx(){
+  const [cw, ch] = mapSize();
+  const pad = Math.min(FIT_PAD_PX, cw / 4, ch / 4);
+  return Math.max(geo.fit.w / (cw - 2*pad), geo.fit.h / (ch - 2*pad)) / mapView.zoom;
+}
+
+function paintView(){
+  if(!geo) return;
+  const [cw, ch] = mapSize();
+  if(!cw || !ch) return;
+  const u = unitsPerPx();
+  mapSvg.setAttribute('viewBox',
+    [mapView.cx - cw*u/2, mapView.cy - ch*u/2, cw*u, ch*u].map(n => n.toFixed(4)).join(' '));
+  if(Math.abs(u - mapUnits) > 1e-9){ mapUnits = u; paintScale(u); }
+}
+
+function paintScale(u){
+  mapRegionsG.setAttribute('stroke-width', u);
+  regionPaths.forEach(p => {
+    if(p.classList.contains('area')) p.setAttribute('stroke-dasharray', `${4*u} ${3*u}`);
+  });
+  mapLabelsG.setAttribute('font-size', 11 * u);
+  mapLabelsG.setAttribute('stroke-width', 3 * u);
+  mapCamsG.setAttribute('stroke-width', u);
+  const half = 2 * u, size = 4 * u;
+  camPoints.forEach(p => {
+    p.el.setAttribute('x', p.x - half);
+    p.el.setAttribute('y', p.y - half);
+    p.el.setAttribute('width', size);
+    p.el.setAttribute('height', size);
+  });
+  paintPin();
+}
+
+function paintPin(){
+  mapPinG.replaceChildren();
+  if(!geo || !pin || !mapUnits) return;
+  const u = mapUnits;
+  const [x, y] = project(pin.lng, pin.lat);
+  mapPinG.setAttribute('stroke-width', u);
+  mapPinG.append(svgEl('circle', {class: 'map-ring', cx: x, cy: y, r: pin.nearest ? pin.reachKm : radiusKm}));
+  const arm = 9 * u, gap = 3 * u;
+  [[x - arm, y, x - gap, y], [x + gap, y, x + arm, y], [x, y - arm, x, y - gap], [x, y + gap, x, y + arm]]
+    .forEach(([x1, y1, x2, y2]) => mapPinG.append(svgEl('line', {class: 'map-cross', x1, y1, x2, y2})));
+  mapPinG.append(svgEl('rect', {class: 'map-cross', x: x - u, y: y - u, width: 2 * u, height: 2 * u}));
+}
+
+function clampView(){
+  mapView.cx = Math.min(geo.w, Math.max(0, mapView.cx));
+  mapView.cy = Math.min(geo.h, Math.max(0, mapView.cy));
+}
+
+function zoomAt(factor, px, py){
+  if(!geo) return;
+  const [cw, ch] = mapSize();
+  if(px === undefined){ px = cw / 2; py = ch / 2; }
+  const u0 = unitsPerPx();
+  const next = Math.min(MAX_ZOOM, Math.max(1, mapView.zoom * factor));
+  if(next === mapView.zoom) return;
+  const wx = mapView.cx + (px - cw/2) * u0, wy = mapView.cy + (py - ch/2) * u0;
+  mapView.zoom = next;
+  const u1 = unitsPerPx();
+  mapView.cx = wx - (px - cw/2) * u1;
+  mapView.cy = wy - (py - ch/2) * u1;
+  clampView();
+  paintView();
+}
+
+function resetView(){
+  if(!geo) return;
+  mapView = homeView();
+  paintView();
+}
+
+function eventUnits(e){
+  const r = mapSvg.getBoundingClientRect();
+  const u = unitsPerPx();
+  return [mapView.cx + (e.clientX - r.left - r.width/2) * u, mapView.cy + (e.clientY - r.top - r.height/2) * u];
+}
+
+function regionAt(e){
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  return el && el.closest ? el.closest('.map-region') : null;
+}
+
+function camsNear(x, y){
+  const u = unitsPerPx();
+  let best = null, bestD = HIT_PX * u;
+  camPoints.forEach(p => {
+    const d = Math.hypot(p.x - x, p.y - y);
+    if(d <= bestD){ best = p; bestD = d; }
+  });
+  if(!best) return null;
+  const stack = camPoints.filter(p => p !== best && Math.hypot(p.x - best.x, p.y - best.y) <= STACK_PX * u);
+  return {best, extra: stack.length};
+}
+
+function setReadout(strong, rest){
+  const parts = [];
+  if(strong){ const i = document.createElement('i'); i.textContent = strong; parts.push(i); }
+  if(rest) parts.push(document.createTextNode((strong ? ' ' : '') + rest));
+  mapReadout.replaceChildren(...parts);
+  mapReadout.title = mapReadout.textContent;
+}
+
+function paintReadout(){
+  if(!geo){ setReadout('', ''); return; }
+  setReadout('', mapMode === 'pin' ? 'click to drop a pin · drag to pan' : 'click a district · drag to pan');
+}
+
+function hoverAt(e){
+  const [x, y] = eventUnits(e);
+  const hit = camsNear(x, y);
+  if(hit){
+    const c = hit.best.cam;
+    setReadout(c.cctv_name.trim(), `${c.live ? '[LIVE]' : '[OFFLINE]'}${hit.extra ? ' +' + hit.extra : ''}`);
+    return;
+  }
+  const path = regionAt(e);
+  if(path){
+    const name = path.dataset.region;
+    const inRegion = cams.filter(c => (c.kecamatan || 'Tanpa lokasi') === name);
+    setReadout(name, `· ${inRegion.filter(c => c.live).length} live / ${inRegion.length}`);
+    return;
+  }
+  paintReadout();
+}
+
+function setMapNote(text){
+  mapNote = text;
+  paintStatus();
+}
+
+function paintStatus(){
+  const parts = [];
+  const add = (strong, rest) => {
+    const i = document.createElement('i');
+    i.textContent = strong;
+    parts.push(i, document.createTextNode(rest));
+  };
+  if(mapNote){
+    parts.push(document.createTextNode(mapNote));
+  } else if(pin){
+    add('PIN', ` ${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)} · ${filtered.length} cams`);
+  } else if(region !== 'ALL'){
+    add('AREA', ` ${region} · ${filtered.length} cams`);
+  } else if(corridor !== 'ALL'){
+    add('CORRIDOR', ` ${corridorName(corridor)} · ${filtered.length} cams`);
+  } else {
+    parts.push(document.createTextNode(geo ? `${camPoints.length} cams on map` : ''));
+  }
+  mapStatus.replaceChildren(...parts);
+  mapStatus.title = mapStatus.textContent;
+}
+
+function paintMapState(term){
+  const active = pin || region !== 'ALL' || corridor !== 'ALL';
+  mapClear.hidden = !active;
+  paintStatus();
+  if(!geo) return;
+  const narrowed = active || !!term;
+  mapSvg.classList.toggle('narrowed', narrowed);
+  const hits = new Set(filtered);
+  camPoints.forEach(p => p.el.classList.toggle('hit', narrowed && hits.has(p.cam)));
+  let on = null;
+  regionPaths.forEach(p => {
+    const match = !pin && region !== 'ALL' && p.dataset.region === region;
+    p.classList.toggle('on', match);
+    if(match) on = p;
+  });
+  regionPaths.forEach(p => mapRegionsG.append(p));
+  if(on) mapRegionsG.append(on);
+  paintPin();
+}
+
+function setPin(lat, lng){
+  geoToken++;
+  pin = {lat, lng, nearest: false, reachKm: radiusKm};
+  corridor = 'ALL';
+  region = 'ALL';
+  page = 0;
+  applyFilter();
+}
+
+function pickRegion(name){
+  if(!pin && region === name){
+    region = 'ALL';
+  } else {
+    const {regionCounts} = countsFor(poolCameras());
+    if(!regionCounts[name]){
+      setMapNote(`no ${liveOnly.checked ? 'live ' : ''}cameras in ${name}`);
+      return;
+    }
+    region = name;
+  }
+  corridor = 'ALL';
+  pin = null;
+  page = 0;
+  setMapNote('');
+  applyFilter();
+}
+
+function setRadius(km){
+  radiusKm = km;
+  mapPanel.querySelectorAll('[data-km]').forEach(b => {
+    const on = Number(b.dataset.km) === km;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  if(pin){ pin.nearest = false; page = 0; applyFilter(); }
+}
+
+function setMode(mode){
+  mapMode = mode;
+  mapPanel.dataset.mode = mode;
+  mapPanel.querySelectorAll('.map-seg [data-mode]').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  paintReadout();
+}
+
+function nearBandung(lat, lng){
+  const [minLng, minLat, maxLng, maxLat] = geo.bounds;
+  return lng >= minLng - NEAR_PAD_DEG && lng <= maxLng + NEAR_PAD_DEG &&
+         lat >= minLat - NEAR_PAD_DEG && lat <= maxLat + NEAR_PAD_DEG;
+}
+
+function locateMe(){
+  if(!geo) return;
+  if(!('geolocation' in navigator)){
+    setMapNote('location unavailable here · click the map instead');
+    return;
+  }
+  const token = ++geoToken;
+  setMapNote('locating…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    if(token !== geoToken) return;
+    const {latitude: lat, longitude: lng} = pos.coords;
+    if(!nearBandung(lat, lng)){
+      const [minLng, minLat, maxLng, maxLat] = geo.bounds;
+      const km = distanceKm(lat, lng, (minLat + maxLat) / 2, (minLng + maxLng) / 2);
+      setMapNote(`you are ${Math.round(km)} km from Bandung Raya · click the map instead`);
+      return;
+    }
+    setMode('pin');
+    mapNote = '';
+    setPin(lat, lng);
+  }, err => {
+    if(token !== geoToken) return;
+    setMapNote(err && err.code === 1
+      ? 'location denied · click the map instead'
+      : 'location unavailable · click the map instead');
+  }, {enableHighAccuracy: false, timeout: 10000, maximumAge: 300000});
+}
+
+function isMapOpen(){ return document.documentElement.dataset.map === 'open'; }
+
+function setMapOpen(open){
+  wallMap.apply(open);
+  mapToggle.setAttribute('aria-pressed', open ? 'true' : 'false');
+  requestAnimationFrame(paintView);
+}
+
+mapToggle.setAttribute('aria-pressed', isMapOpen() ? 'true' : 'false');
+mapToggle.addEventListener('click', () => setMapOpen(!isMapOpen()));
+wallMap.wide.addEventListener('change', () => setMapOpen(false));
+if(window.ResizeObserver) new ResizeObserver(() => paintView()).observe(mapSvg);
+else window.addEventListener('resize', paintView);
+
+mapPanel.querySelectorAll('.map-seg [data-mode]').forEach(b =>
+  b.addEventListener('click', () => setMode(b.dataset.mode)));
+mapPanel.querySelectorAll('[data-km]').forEach(b =>
+  b.addEventListener('click', () => setRadius(Number(b.dataset.km))));
+mapNear.addEventListener('click', locateMe);
+mapClear.addEventListener('click', () => {
+  geoToken++;
+  pin = null; region = 'ALL'; corridor = 'ALL'; page = 0;
+  setMapNote('');
+  applyFilter();
+});
+document.getElementById('map-zoom-in').addEventListener('click', () => zoomAt(2));
+document.getElementById('map-zoom-out').addEventListener('click', () => zoomAt(0.5));
+document.getElementById('map-zoom-reset').addEventListener('click', resetView);
+
+mapSvg.addEventListener('pointerdown', e => {
+  if(!geo || e.button > 0) return;
+  mapDrag = {id: e.pointerId, x: e.clientX, y: e.clientY, cx: mapView.cx, cy: mapView.cy, moved: false};
+});
+mapSvg.addEventListener('pointermove', e => {
+  if(!geo) return;
+  if(mapDrag && e.pointerId === mapDrag.id){
+    const dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y;
+    if(!mapDrag.moved && Math.hypot(dx, dy) > 4){
+      mapDrag.moved = true;
+      try { mapSvg.setPointerCapture(e.pointerId); } catch(err){}
+      mapSvg.classList.add('panning');
+    }
+    if(mapDrag.moved){
+      const u = unitsPerPx();
+      mapView.cx = mapDrag.cx - dx * u;
+      mapView.cy = mapDrag.cy - dy * u;
+      clampView();
+      paintView();
+      return;
+    }
+  }
+  hoverAt(e);
+});
+mapSvg.addEventListener('pointerup', e => {
+  if(!mapDrag || e.pointerId !== mapDrag.id) return;
+  const panned = mapDrag.moved;
+  mapDrag = null;
+  mapSvg.classList.remove('panning');
+  if(panned || !geo || !cams.length) return;
+  setMapNote('');
+  if(mapMode === 'pin'){
+    const [x, y] = eventUnits(e);
+    const {lat, lng} = unproject(x, y);
+    setPin(lat, lng);
+  } else {
+    const path = regionAt(e);
+    if(path) pickRegion(path.dataset.region);
+  }
+});
+mapSvg.addEventListener('pointercancel', () => { mapDrag = null; mapSvg.classList.remove('panning'); });
+mapSvg.addEventListener('pointerleave', () => { if(!mapDrag) paintReadout(); });
+mapSvg.addEventListener('wheel', e => {
+  if(!geo) return;
+  e.preventDefault();
+  const r = mapSvg.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top);
+}, {passive: false});
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !soloTile && isMapOpen()) setMapOpen(false);
 });
 
 boot();

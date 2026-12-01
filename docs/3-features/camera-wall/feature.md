@@ -1,7 +1,7 @@
 # Camera wall
 > A page of live tiles you can page through, solo, and auto-advance.
 
-*Rev 2026-11-30. Plan: none — shipped before the structure landed. Tasks: —.*
+*Rev 2026-12-02. Plan: [`more-cctv-sources`](../../2-plans/more-cctv-sources.md) for the credit and region labels; [`location-map-picker`](../../9-archive/location-map-picker.md) for the map, now a floating card (`UI12`). Tasks: `UI10`, `UI11`, `UI12`.*
 
 **Status:** done
 
@@ -9,11 +9,15 @@
 
 ## 1. What it is
 
-The main screen: a grid of camera tiles, sorted by kecamatan then camera name. Each tile shows the stream, the district in small caps, the camera name, and a bracketed status word: `[LIVE]`, `[LOADING]` while it reconnects, `[OFFLINE]` with a dashed tile frame, `[ERR]` in red. Below 120px tile width the word and district hide; the dashed frame and the overlay text still say it. Clicking a tile solos it; `Esc` returns to the grid. A corridor chip strip is the first-level filter; a kecamatan select beside it stays for locals. A tile that stops is rebuilt by a watchdog; if it cannot recover, it says `stream error` rather than passing a still frame off as live.
+The main screen: a grid of camera tiles, sorted by kecamatan then camera name. Each tile shows the stream, the district in small caps, the camera name, and a bracketed status word: `[LIVE]`, `[LOADING]` while it reconnects, `[OFFLINE]` with a dashed tile frame, `[ERR]` in red. Below 120px tile width the word and district hide; the dashed frame and the overlay text still say it. Clicking a tile solos it; `Esc` returns to the grid (fixed in `UI11`: it used to re-solo the same tile). A corridor chip strip is the first-level filter; a kecamatan select beside it stays for locals. A tile that stops is rebuilt by a watchdog; if it cannot recover, it says `stream error` rather than passing a still frame off as live.
 
 The look is the `terminal` design system (`DESIGN.md`): black first, black and white only, one mono stack, square corners, 1px rules, and a `> cctv bandung macet` prompt title. Every control has a 1px `:focus-visible` ring; with `prefers-reduced-motion: reduce` the title cursor does not blink and nothing transitions. The wall has two prints. A head script resolves `wall-theme` (default `dark`; `auto` follows the OS; `light` is the paper print) before the stylesheet loads, so the first paint is already correct; the header button cycles auto → light → dark. Video chrome — letterbox, gradient, labels — stays black in both prints because it sits on the image, not the page.
 
-The camera list is the combined Pelindung + ATCS list: 454 cameras, one tile each. The 11 exact ATCS matches carry an ATCS alternate in `streams`; the 18 ATCS-only angles are separate tiles. The current player starts from `stream_cctv`; `UI6` switches it to `streams` and the alternate source.
+The camera list is the combined Pelindung + ATCS + ATCS KBB + Dishub Kab. Bandung list: 508 cameras, one tile each. The 11 exact ATCS matches carry an ATCS alternate in `streams`; the 18 ATCS-only angles are separate tiles; KBB adds 42 Lembang/Padalarang cameras and Kab. Bandung adds 12 Soreang cameras, each with one source. The current player starts from `stream_cctv`; `UI6` switches it to `streams` and the alternate source. Out-of-city tiles show `regionLabel` (`Lembang (KBB)`, `Padalarang (KBB)`, `Soreang (Kab.)`) in the district slot; the tile reads `regionLabel` first and falls back to `kecamatan`, so a KBB or Kab. Bandung camera never shows a city kecamatan. The kecamatan select lists the same labels because the backend also writes them to `kecamatan`.
+
+A one-line footer credits every source: `src: Pelindung · ATCS Dishub · ATCS KBB (CC BY 4.0) · Dishub Kab. Bandung`, with `CC BY 4.0` linking to the licence. It sits below the grid in `muted-foreground` at 11px uppercase, wraps to two lines on a phone, and takes its height out of `main`, so 6 × 6 still fills the viewport with no page scroll. There is no per-tile source badge.
+
+The grid shares `<main>` with the [location map picker](../location-map-picker/feature.md): `#grid` takes the full width and scrolls inside itself, and the `280 × 408` map card floats over its bottom-right corner at `>= 1024px` (a drawer behind `[MAP]` below). 6 × 6 at `1280 × 800` fills with no page scroll and tiles at `203 × 94` whether the map is open or collapsed; the open card covers part of the bottom-right tiles. With a pin active, the grid is sorted nearest first instead of by kecamatan.
 
 ## 2. How it works
 
@@ -31,7 +35,7 @@ The camera list is the combined Pelindung + ATCS list: 454 cameras, one tile eac
 
 | Surface | Lane | Notes |
 |---|---|---|
-| `index.html` — `#grid`, `#corridor-chips`, `#kecamatan`, tile markup, player setup, paging, solo | UI | All client state lives in module-scope `let`s. |
+| `index.html` — `#grid`, `#corridor-chips`, `#kecamatan`, tile markup, player setup, paging, solo, `.source-credit` footer | UI | All client state lives in module-scope `let`s. |
 | `/api/cams` — the merged camera list with `live`, `kecamatan`, `corridors`, and `streams` | BACKEND | See [`../liveness-probe/feature.md`](../liveness-probe/feature.md), [`../region-map/feature.md`](../region-map/feature.md), [`../corridors/feature.md`](../corridors/feature.md), and [`../combined-sources/feature.md`](../combined-sources/feature.md). |
 | `/hls` — playable streams | BACKEND | See [`../hls-proxy/feature.md`](../hls-proxy/feature.md). |
 
@@ -52,4 +56,6 @@ None. The page is served by `server.py` at `/`; hls.js comes from jsDelivr (pinn
 
 ## 6. Attachments
 
-None yet. A 4 × 4 and a 6 × 6 screenshot belong in [`assets/`](assets/) when this doc next changes.
+- [`assets/wall-6x6-dark.png`](assets/wall-6x6-dark.png) — 6 × 6, dark print, 1280 × 800, with the source credit.
+- [`assets/wall-lembang-light.png`](assets/wall-lembang-light.png) — Lembang corridor, light print; every tile reads `Lembang (KBB)`.
+- [`assets/wall-phone-390.png`](assets/wall-phone-390.png) — 390px phone width; the credit wraps, no sideways scroll.

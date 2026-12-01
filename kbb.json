@@ -1,0 +1,380 @@
+[
+  {
+    "id": "kbb-671df771-b4ea-49f4-a9e9-aac462c3a48c",
+    "name": "FARMHOUSE - BANDUNG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/671df771-b4ea-49f4-a9e9-aac462c3a48c.m3u8",
+    "lat": -6.8323152,
+    "lng": 107.6052843,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-4936192b-c8b3-43fb-ba9f-14b1099f307c",
+    "name": "FARMHOUSE - LEMBANG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/4936192b-c8b3-43fb-ba9f-14b1099f307c.m3u8",
+    "lat": -6.832358026689465,
+    "lng": 107.60527788925069,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-2946e37c-f05e-4c1c-96de-0a873d375f4c",
+    "name": "LANGENSARI - CIBODAS",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/2946e37c-f05e-4c1c-96de-0a873d375f4c.m3u8",
+    "lat": -6.829739,
+    "lng": 107.644789,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-ea81b6aa-211a-4f0b-9b5c-68a38426ca8c",
+    "name": "LANGENSARI - SESPIM",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/ea81b6aa-211a-4f0b-9b5c-68a38426ca8c.m3u8",
+    "lat": -6.829535,
+    "lng": 107.6448,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-1e9f3cc5-58b9-4169-b959-5e26d4283db7",
+    "name": "LEMBANG - GRAND HOTEL - BANDUNG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/1e9f3cc5-58b9-4169-b959-5e26d4283db7.m3u8",
+    "lat": -6.814927132857176,
+    "lng": 107.61420613754868,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-b4b839d0-6a88-4f71-b96a-12f4373c9fed",
+    "name": "LEMBANG - PARATAG - CIMAHI",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/b4b839d0-6a88-4f71-b96a-12f4373c9fed.m3u8",
+    "lat": -6.81675958695607,
+    "lng": 107.55546751094498,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-5a6cdfa6-c7bb-4086-96a2-125b8a562747",
+    "name": "LEMBANG - PARATAG - LEMBANG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/5a6cdfa6-c7bb-4086-96a2-125b8a562747.m3u8",
+    "lat": -6.81675958695607,
+    "lng": 107.55546751094498,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-336b99ec-f691-4e98-ae88-7b51af8842e1",
+    "name": "LEMBANG - PASAR  LEMBANG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/336b99ec-f691-4e98-ae88-7b51af8842e1.m3u8",
+    "lat": -6.817447011490806,
+    "lng": 107.62239800700868,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-f3de5bb9-89fa-4bc3-b543-e48761d317c4",
+    "name": "LEMBANG - TOKO INTIMETAL - CIJERUK",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/f3de5bb9-89fa-4bc3-b543-e48761d317c4.m3u8",
+    "lat": -6.817447011490806,
+    "lng": 107.62239800700868,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-4bb50deb-d1c4-4840-ba61-dd5b6925da0b",
+    "name": "LEMBANG BATAS - KOTA BDG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/4bb50deb-d1c4-4840-ba61-dd5b6925da0b.m3u8",
+    "lat": -6.841858649683888,
+    "lng": 107.59726373708864,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-ef739a9d-0e90-49db-8fc2-2717f0b62ef6",
+    "name": "LEMBANG BETRIX - BANDUNG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/ef739a9d-0e90-49db-8fc2-2717f0b62ef6.m3u8",
+    "lat": -6.819122047368872,
+    "lng": 107.611546992242,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-d860bdd1-7791-49e4-9c1d-975ca897a9d1",
+    "name": "LEMBANG BETRIX - PARONGPONG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/d860bdd1-7791-49e4-9c1d-975ca897a9d1.m3u8",
+    "lat": -6.819122047368872,
+    "lng": 107.61154699224176,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-83f91fde-f8f2-4a7b-ae6d-a6e74fb4b592",
+    "name": "LEMBANG DARUL HIKAM - KAYU AMBON",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/83f91fde-f8f2-4a7b-ae6d-a6e74fb4b592.m3u8",
+    "lat": -6.82337,
+    "lng": 107.635608,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-26272c4d-0f36-4a70-bc9e-2a6b0a852a78",
+    "name": "LEMBANG DARUL HIKAM - SESPIM",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/26272c4d-0f36-4a70-bc9e-2a6b0a852a78.m3u8",
+    "lat": -6.823156,
+    "lng": 107.635399,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-1206e494-60c6-4367-9780-2d6ea50ab578",
+    "name": "LEMBANG ORCHID - BANDUNG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/1206e494-60c6-4367-9780-2d6ea50ab578.m3u8",
+    "lat": -6.782605,
+    "lng": 107.64978,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-a260f274-0b48-41b4-90bf-ec4f1e059d5c",
+    "name": "LEMBANG ORCHID - SUBANG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/a260f274-0b48-41b4-90bf-ec4f1e059d5c.m3u8",
+    "lat": -6.782819,
+    "lng": 107.650079,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-71c2b98d-868c-40c1-baae-b34b20480adf",
+    "name": "LEMBANG UNAI - CIHANJUANG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/71c2b98d-868c-40c1-baae-b34b20480adf.m3u8",
+    "lat": -6.80301102008044,
+    "lng": 107.57908959234157,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-e7a94d54-466a-432a-a57b-896779a3f359",
+    "name": "LEMBANG UNAI - CISARUA",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/e7a94d54-466a-432a-a57b-896779a3f359.m3u8",
+    "lat": -6.802293076129773,
+    "lng": 107.57853668156966,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-dd2489bc-de9f-4b67-a95c-d4952fa11a69",
+    "name": "LEMBANG UNAI - LEMBANG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/dd2489bc-de9f-4b67-a95c-d4952fa11a69.m3u8",
+    "lat": -6.802683720588529,
+    "lng": 107.57946174269867,
+    "regionLabel": "Lembang (KBB)",
+    "corridor": "lembang"
+  },
+  {
+    "id": "kbb-99057394-48a9-4806-9f61-cbbd011ae6cf",
+    "name": "CIBURUY - TAGOG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/99057394-48a9-4806-9f61-cbbd011ae6cf.m3u8",
+    "lat": -6.835305754629991,
+    "lng": 107.47008764229965,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-341ddb06-0eb7-491b-a395-6684b4b1c835",
+    "name": "CIKAMUNING - CIHALIWUNG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/341ddb06-0eb7-491b-a395-6684b4b1c835.m3u8",
+    "lat": -6.818731087624814,
+    "lng": 107.47601456309565,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-f213ebc0-2e3d-4989-9552-7bbe06599d66",
+    "name": "CIKAMUNING - EXIT TOL",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/f213ebc0-2e3d-4989-9552-7bbe06599d66.m3u8",
+    "lat": -6.817623177580955,
+    "lng": 107.47564977113643,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-a103fb59-3c3d-4bf3-b1b1-edc8232fdf48",
+    "name": "CIKAMUNING - PURWAKARTA",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/a103fb59-3c3d-4bf3-b1b1-edc8232fdf48.m3u8",
+    "lat": -6.816994656829876,
+    "lng": 107.47464125344727,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-6d7e169d-d11b-43bd-b8c1-fe58cdc60cda",
+    "name": "CIMAREME 1 - PADALARANG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/6d7e169d-d11b-43bd-b8c1-fe58cdc60cda.m3u8",
+    "lat": -6.863103109411434,
+    "lng": 107.50301872346095,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-8ec35155-b847-41a8-8387-68cfb2ad184b",
+    "name": "PADALARANG - CIHALIWUNG - STASIUN",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/8ec35155-b847-41a8-8387-68cfb2ad184b.m3u8",
+    "lat": -6.836834916625617,
+    "lng": 107.48848128886098,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-b50d64f1-7fdc-4c58-942d-bb018327e174",
+    "name": "PADALARANG - GEDONG 5 ATAS - CIHALIWUNG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/b50d64f1-7fdc-4c58-942d-bb018327e174.m3u8",
+    "lat": -6.842489797108856,
+    "lng": 107.49553770582088,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-9bd7d138-361e-40e2-aabb-508d9b7d54eb",
+    "name": "PADALARANG - GEDONG 5 ATAS - KERTAJAYA",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/9bd7d138-361e-40e2-aabb-508d9b7d54eb.m3u8",
+    "lat": -6.842578,
+    "lng": 107.496351,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-f2648f57-eef6-49bf-9180-5dc071521f4f",
+    "name": "PADALARANG - GEDONG 5 ATAS - STASIUN",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/f2648f57-eef6-49bf-9180-5dc071521f4f.m3u8",
+    "lat": -6.842927487971092,
+    "lng": 107.49682205487389,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-5a8e5507-18f9-47ce-8c46-3524862ad6bb",
+    "name": "PADALARANG - GEDONG 5 BAWAH - STASION",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/5a8e5507-18f9-47ce-8c46-3524862ad6bb.m3u8",
+    "lat": -6.84724847811174,
+    "lng": 107.49203582004206,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-7885b4db-a93f-4e0c-ada4-9f11ca8809e5",
+    "name": "PADALARANG - GEDONG 5 BAWAH - TOL",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/7885b4db-a93f-4e0c-ada4-9f11ca8809e5.m3u8",
+    "lat": -6.848028759489725,
+    "lng": 107.49220211721891,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-ac902612-1f98-43ff-9d0c-b0f1a8d7d6a1",
+    "name": "PADALARANG - GIANT - TAGOG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/ac902612-1f98-43ff-9d0c-b0f1a8d7d6a1.m3u8",
+    "lat": -6.849859376682095,
+    "lng": 107.49488846980309,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-f7f61926-3166-4ba1-9e90-3fcf269497c7",
+    "name": "PADALARANG - JL. BARU KBP - TOL",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/f7f61926-3166-4ba1-9e90-3fcf269497c7.m3u8",
+    "lat": -6.8513065564442766,
+    "lng": 107.49678614112455,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-9d1cc825-245d-49b7-8412-34eb73d3d555",
+    "name": "PADALARANG - JL. SUNDIAL KBP - KBP TAGOG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/9d1cc825-245d-49b7-8412-34eb73d3d555.m3u8",
+    "lat": -6.852313,
+    "lng": 107.494651,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-6905a6f2-4c36-442f-9a35-b08871f9f8bd",
+    "name": "PADALARANG - JL. SUNDIAL KBP - TOL",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/6905a6f2-4c36-442f-9a35-b08871f9f8bd.m3u8",
+    "lat": -6.851823,
+    "lng": 107.495542,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-a8a70d7d-0265-4ddb-be0e-9e6438728604",
+    "name": "PADALARANG - PURABAYA - KAVALERI",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/a8a70d7d-0265-4ddb-be0e-9e6438728604.m3u8",
+    "lat": -6.841682954516982,
+    "lng": 107.48252279812449,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-e6549612-e618-4dc5-8e75-086ec0d8140c",
+    "name": "PADALARANG - PURABAYA - TAGOG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/e6549612-e618-4dc5-8e75-086ec0d8140c.m3u8",
+    "lat": -6.840862717447153,
+    "lng": 107.48069353010696,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-edcfc0b5-4a59-48a4-82b0-9d587d93bc7e",
+    "name": "PADALARANG FLYOVER (PINTU TOL KELUAR)",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/edcfc0b5-4a59-48a4-82b0-9d587d93bc7e.m3u8",
+    "lat": -6.85215334138471,
+    "lng": 107.49794194790003,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-ec13c486-5008-4006-83c5-04be0b075e54",
+    "name": "PADALARANG FLYOVER - CIMAREME",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/ec13c486-5008-4006-83c5-04be0b075e54.m3u8",
+    "lat": -6.8528057886606435,
+    "lng": 107.49753693544172,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-dfa0a451-adae-4309-98fb-53851b5c2e14",
+    "name": "PADALARANG FLYOVER - KBP",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/dfa0a451-adae-4309-98fb-53851b5c2e14.m3u8",
+    "lat": -6.851708611534994,
+    "lng": 107.49744037456323,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-d2e6bcb6-e6d5-4c0f-81c6-134e1345c8b5",
+    "name": "PADALARANG GIANT - TOL",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/d2e6bcb6-e6d5-4c0f-81c6-134e1345c8b5.m3u8",
+    "lat": -6.850531,
+    "lng": 107.495829,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-8c6a68c4-5fa5-44b6-8be5-72860ba26ba8",
+    "name": "TAGOG PADALARANG - BANDUNG",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/8c6a68c4-5fa5-44b6-8be5-72860ba26ba8.m3u8",
+    "lat": -6.843101879276617,
+    "lng": 107.4854323231379,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  },
+  {
+    "id": "kbb-02e59fd8-d67a-40b3-bb2c-5f54c7bcadf9",
+    "name": "TAGOG PADALARANG - PURWAKARTA",
+    "src": "https://atcs-dishubkbb.urbanaccess.net/memfs/02e59fd8-d67a-40b3-bb2c-5f54c7bcadf9.m3u8",
+    "lat": -6.8422437545735795,
+    "lng": 107.4852254184576,
+    "regionLabel": "Padalarang (KBB)",
+    "corridor": "padalarang"
+  }
+]

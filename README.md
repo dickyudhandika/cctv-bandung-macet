@@ -13,19 +13,19 @@
   </p>
 
   <p>
-    Live feeds from <strong>Pelindung</strong> (Pemkot Bandung) and <strong>ATCS Dishub</strong>.
+    Live feeds from <strong>Pelindung</strong>, <strong>ATCS Dishub</strong>, <strong>ATCS KBB</strong> and <strong>Dishub Kab. Bandung</strong>.
   </p>
 
   <p>
-    <strong>454 cameras</strong>
+    <strong>508 cameras</strong>
     &nbsp;·&nbsp;
-    <strong>Pelindung + ATCS</strong>
+    <strong>Pelindung + ATCS + KBB + Kab. Bandung</strong>
     &nbsp;·&nbsp;
     <strong>MIT</strong>
   </p>
 
   <p>
-    <a href="docs/3-features/combined-sources/feature.md"><img src="https://img.shields.io/badge/cameras-454-black" alt="454 cameras" /></a>
+    <a href="docs/3-features/combined-sources/feature.md"><img src="https://img.shields.io/badge/cameras-508-black" alt="508 cameras" /></a>
     <a href="#requirements"><img src="https://img.shields.io/badge/python-3.x-black" alt="Python 3" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black" alt="License: MIT" /></a>
   </p>
@@ -49,7 +49,7 @@
 
 ## Why a wall?
 
-Bandung already films its own roads: 436 Pelindung feeds plus 29 ATCS Dishub feeds, 454 after exact-name dedupe. About 289 Pelindung feeds and 22 of 29 ATCS streams served video at check time.
+Bandung already films its own roads: 436 Pelindung feeds, 29 ATCS Dishub feeds, the Lembang/Padalarang subset of ATCS KBB and 12 Dishub Kab. Bandung feeds, for 508 cameras after exact-name dedupe. About 341 served video at one check; the share varies.
 
 The official page shows one camera at a time, in whatever order the API returns, and assumes you already know which junction to check. A visitor doesn't. That gap is the product: a wall you can scan, grouped by the way you came in.
 
@@ -58,13 +58,13 @@ The official page shows one camera at a time, in whatever order the API returns,
 | One camera at a time | You must already know the junction |
 | API order | Nothing is grouped the way a visitor thinks |
 | No liveness signal | A dead feed looks like a quiet road |
-| **CCTV Bandung Macet** | 454 feeds in corridors, live/offline stated, one page at a time |
+| **CCTV Bandung Macet** | 508 feeds in corridors, live/offline stated, one page at a time |
 
 ## How it works
 
 Three parts, no install:
 
-1. **The feeds** — Pelindung (`pelindung.bandung.go.id`) and ATCS Dishub. Both are public and unauthenticated; `cams.json` and `atcs.json` keep a catalog on disk.
+1. **The feeds** — Pelindung (`pelindung.bandung.go.id`), ATCS Dishub, ATCS KBB (`atcs.bandungbaratkab.go.id`) and Dishub Kab. Bandung. All are public and unauthenticated; `cams.json`, `atcs.json`, `kbb.json` and `kab.json` keep a catalog on disk.
 2. **`server.py`** — merges the catalogs into one list, caches it for an hour, probes liveness for five minutes, serves `/api/cams` and `/api/corridors`, and proxies every manifest and segment through `/hls`.
 3. **`index.html`** — the wall: corridor chips, a kecamatan select, search, a 4–36 tile grid, one hls.js player per live tile, and a watchdog that rebuilds a stalled stream.
 
@@ -137,11 +137,13 @@ Go to `http://localhost:8765` and pick a corridor. The server fetches the camera
 |---|---|---|
 | **Pelindung** | `cctv_name`, coordinates, `stream_cctv` HLS; public, no auth | 436 cameras |
 | **ATCS Dishub** | 15 intersections, 2 s fMP4; 11 exact-name matches become alternates, 18 are new angles | 29 cameras |
-| **Merged** | One tile per camera; `streams` carries every source | 454 cameras |
+| **ATCS KBB** | 58 listed; 42 Lembang/Padalarang cameras kept, HLS 1280×720, CC BY 4.0 | 42 cameras |
+| **Dishub Kab. Bandung** | 12 Soreang/south cameras, HLS/TS with 68 s segments | 12 cameras |
+| **Merged** | One tile per camera; `streams` carries every source | 508 cameras |
 | **Kecamatan** | OSM boundaries via Nominatim, point-in-polygon per camera | 30 districts |
-| **Corridors** | Nine visitor corridors in `corridors.json`, hand-editable | 9 corridors |
+| **Corridors** | Twelve visitor corridors in `corridors.json`, hand-editable | 12 corridors |
 
-At check time, 22 of 29 ATCS streams were online and the probe found 14 of 18 ATCS-only cameras live, plus 8 of 11 matched alternates. The header counts what is live right now, not what the catalog lists.
+At check time 341 of 508 cameras served video: 279 Pelindung, 14 ATCS-only, 36 KBB and all 12 Kab. Bandung. The header counts what is live right now, not what the catalog lists.
 
 ### Refreshing the data
 
@@ -151,6 +153,8 @@ Only needed when boundaries or the ATCS catalog change:
 python3 fetch_kec.py       # OSM/Nominatim polygons → kec_osm.json (~35 s, 1 req/s)
 python3 build_regions.py   # point-in-polygon assignment → regions.json
 python3 fetch_atcs.py      # ATCS locations + cameras → atcs.json (~20 s)
+python3 fetch_kbb.py       # ATCS KBB → kbb.json (42 corridor cameras of 58)
+python3 fetch_kab.py       # Dishub Kab. Bandung → kab.json (12 cameras)
 ```
 
 `fetch_kec.py` respects Nominatim's 1 request/s policy, and `fetch_atcs.py` keeps a 0.3 s gap. The server reads `atcs.json` per request, so a refreshed catalog needs no restart; a change to `server.py` does.
@@ -161,7 +165,7 @@ python3 fetch_atcs.py      # ATCS locations + cameras → atcs.json (~20 s)
 - **Corridor and region filter**: visitor corridors first with live counts, then a kecamatan select for locals.
 - **Liveness probe**: manifest plus newest segment, 20 at a time, cached five minutes, forceable from `⟳`.
 - **HLS proxy**: `/hls` re-serves manifests and segments from localhost, with TS and fMP4 URLs rewritten.
-- **Combined upstreams**: 454 cameras from Pelindung and ATCS, 11 carrying an ATCS alternate.
+- **Combined upstreams**: 508 cameras from Pelindung, ATCS Dishub, ATCS KBB and Dishub Kab. Bandung; 11 Pelindung tiles carry an ATCS alternate.
 - **Region map**: every camera assigned to a kecamatan by point-in-polygon, committed as `regions.json`.
 
 ### What you get
@@ -171,13 +175,17 @@ cctv-bandung-macet/
   server.py               # static page + /api/cams + /api/corridors + /hls proxy
   index.html              # the wall: header, corridor chips, tile grid, players
   regions.json            # camera id → kecamatan
-  corridors.json          # nine visitor corridors → camera ids
+  corridors.json          # twelve visitor corridors → camera ids
   kec_osm.json            # kecamatan boundary polygons (OSM)
   cams.json               # cached Pelindung camera list
   atcs.json               # ATCS Dishub catalog (29 cameras)
+  kbb.json                # ATCS KBB subset (42 of 58 cameras)
+  kab.json                # Dishub Kab. Bandung catalog (12 cameras)
   fetch_kec.py            # refresh boundaries (Nominatim, 1 req/s)
   build_regions.py        # assign every camera to a district
   fetch_atcs.py           # refresh the ATCS catalog
+  fetch_kbb.py            # refresh the KBB subset
+  fetch_kab.py            # refresh the Kab. Bandung catalog
   DESIGN.md               # design system, generated by ds4a (terminal tone)
   AGENTS.md               # rules: setup, lanes, pre-flight, naming
   SETUP.md                # which agent + model run each role
@@ -211,7 +219,7 @@ The full text is in [`AGENTS.md`](AGENTS.md).
 ## Caveats
 
 - The upstream API is an undocumented government endpoint with no stability promise. If `/api/cek` moves or stops returning `stream_cctv`, the wall has nothing to show.
-- `server.py` disables TLS verification for the Pelindung origin (`CERT_NONE`), so the proxy stays bound to `127.0.0.1` for that reason. [`BACKEND3`](TASKS.md) tracks it.
+- `server.py` verifies upstream TLS with Python's default CA store (hostname checked). `/hls` still accepts any http(s) target, so the proxy stays bound to `127.0.0.1`.
 - Coordinates are approximate: a handful of cameras sit within a few hundred metres of a district border, so their grouping can be one kecamatan off. Three city-edge cameras use the nearest boundary; one has no coordinates.
 - Corridor names are a draft seeded from camera names, not yet approved by the owner ([`OWNER1`](TASKS.md)).
 - ATCS is partial: 22 of 29 streams were online at check, 7 returned 404, and there is no exact ATCS camera for Alun-Alun 02. Re-streaming terms are open ([`OWNER3`](TASKS.md)).
@@ -221,12 +229,14 @@ The full text is in [`AGENTS.md`](AGENTS.md).
 
 ## Sources and credit
 
-This wall exists because two public camera services publish their feeds:
+This wall exists because four public camera services publish their feeds:
 
 - **[Pelindung](https://pelindung.bandung.go.id)** — Pemkot Bandung's public camera page. It supplies the base catalog of 436 cameras: `cctv_name`, coordinates, and an HLS `stream_cctv`.
 - **[ATCS Dishub](https://atcs-dishub.bandung.go.id)** — Dishub Kota Bandung's traffic-control camera set: 29 cameras across 15 intersections, 2 s fMP4. Eleven exact-name matches become alternates; 18 add new angles.
+- **[ATCS Dishub KBB](https://atcs.bandungbaratkab.go.id)** — Dishub Kabupaten Bandung Barat: 58 listed; the 42 Lembang/Padalarang cameras are used, HLS 1280×720, player declares CC BY 4.0 (DISHUB KBB).
+- **[Dishub Kab. Bandung](https://dishub.bandungkab.go.id/cctv)** — 12 Soreang/south cameras, HLS/TS with 68-second segments.
 
-Both are public and unauthenticated. The wall reads them as a polite client, caches their lists, and does not claim affiliation with either agency. If you build on this, credit Pelindung and ATCS Dishub too.
+All four are public and unauthenticated. The wall reads them as a polite client, caches their lists, and does not claim affiliation with any agency. If you build on this, credit Pelindung, ATCS Dishub, ATCS KBB (CC BY 4.0) and Dishub Kab. Bandung too.
 
 ## Documentation
 

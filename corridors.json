@@ -154,5 +154,77 @@
       "727b5290-a07a-4162-8f10-01eef769fe22",
       "60141557-2927-430e-8d60-61c60cc3f9ae"
     ]
+  },
+  {
+    "id": "lembang",
+    "name": "Lembang",
+    "cameras": [
+      "kbb-671df771-b4ea-49f4-a9e9-aac462c3a48c",
+      "kbb-4936192b-c8b3-43fb-ba9f-14b1099f307c",
+      "kbb-2946e37c-f05e-4c1c-96de-0a873d375f4c",
+      "kbb-ea81b6aa-211a-4f0b-9b5c-68a38426ca8c",
+      "kbb-1e9f3cc5-58b9-4169-b959-5e26d4283db7",
+      "kbb-b4b839d0-6a88-4f71-b96a-12f4373c9fed",
+      "kbb-5a6cdfa6-c7bb-4086-96a2-125b8a562747",
+      "kbb-336b99ec-f691-4e98-ae88-7b51af8842e1",
+      "kbb-f3de5bb9-89fa-4bc3-b543-e48761d317c4",
+      "kbb-4bb50deb-d1c4-4840-ba61-dd5b6925da0b",
+      "kbb-ef739a9d-0e90-49db-8fc2-2717f0b62ef6",
+      "kbb-d860bdd1-7791-49e4-9c1d-975ca897a9d1",
+      "kbb-83f91fde-f8f2-4a7b-ae6d-a6e74fb4b592",
+      "kbb-26272c4d-0f36-4a70-bc9e-2a6b0a852a78",
+      "kbb-1206e494-60c6-4367-9780-2d6ea50ab578",
+      "kbb-a260f274-0b48-41b4-90bf-ec4f1e059d5c",
+      "kbb-71c2b98d-868c-40c1-baae-b34b20480adf",
+      "kbb-e7a94d54-466a-432a-a57b-896779a3f359",
+      "kbb-dd2489bc-de9f-4b67-a95c-d4952fa11a69"
+    ]
+  },
+  {
+    "id": "padalarang",
+    "name": "Padalarang",
+    "cameras": [
+      "kbb-99057394-48a9-4806-9f61-cbbd011ae6cf",
+      "kbb-341ddb06-0eb7-491b-a395-6684b4b1c835",
+      "kbb-f213ebc0-2e3d-4989-9552-7bbe06599d66",
+      "kbb-a103fb59-3c3d-4bf3-b1b1-edc8232fdf48",
+      "kbb-6d7e169d-d11b-43bd-b8c1-fe58cdc60cda",
+      "kbb-8ec35155-b847-41a8-8387-68cfb2ad184b",
+      "kbb-b50d64f1-7fdc-4c58-942d-bb018327e174",
+      "kbb-9bd7d138-361e-40e2-aabb-508d9b7d54eb",
+      "kbb-f2648f57-eef6-49bf-9180-5dc071521f4f",
+      "kbb-5a8e5507-18f9-47ce-8c46-3524862ad6bb",
+      "kbb-7885b4db-a93f-4e0c-ada4-9f11ca8809e5",
+      "kbb-ac902612-1f98-43ff-9d0c-b0f1a8d7d6a1",
+      "kbb-f7f61926-3166-4ba1-9e90-3fcf269497c7",
+      "kbb-9d1cc825-245d-49b7-8412-34eb73d3d555",
+      "kbb-6905a6f2-4c36-442f-9a35-b08871f9f8bd",
+      "kbb-a8a70d7d-0265-4ddb-be0e-9e6438728604",
+      "kbb-e6549612-e618-4dc5-8e75-086ec0d8140c",
+      "kbb-edcfc0b5-4a59-48a4-82b0-9d587d93bc7e",
+      "kbb-ec13c486-5008-4006-83c5-04be0b075e54",
+      "kbb-dfa0a451-adae-4309-98fb-53851b5c2e14",
+      "kbb-d2e6bcb6-e6d5-4c0f-81c6-134e1345c8b5",
+      "kbb-8c6a68c4-5fa5-44b6-8be5-72860ba26ba8",
+      "kbb-02e59fd8-d67a-40b3-bb2c-5f54c7bcadf9"
+    ]
+  },
+  {
+    "id": "soreang",
+    "name": "Soreang",
+    "cameras": [
+      "kab-1",
+      "kab-2",
+      "kab-3",
+      "kab-4",
+      "kab-5",
+      "kab-6",
+      "kab-7",
+      "kab-8",
+      "kab-9",
+      "kab-10",
+      "kab-11",
+      "kab-12"
+    ]
   }
 ]

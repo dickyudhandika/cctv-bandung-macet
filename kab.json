@@ -1,0 +1,110 @@
+[
+  {
+    "id": "kab-1",
+    "name": "SP PEMDA",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/kRTdYHeHLZ/s.m3u8",
+    "lat": -7.0241147784790305,
+    "lng": 107.5304421355112,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-2",
+    "name": "TOL SOROJA",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/vlWaaKJA8Y/s.m3u8",
+    "lat": -7.01988003081547,
+    "lng": 107.52870011056777,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-3",
+    "name": "GADING TUTUKA",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/jkjOtg2aJB/s.m3u8",
+    "lat": -7.020165074665785,
+    "lng": 107.54050640483425,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-4",
+    "name": "KOPO SAYATI",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/Xv2ERL1yXY/s.m3u8",
+    "lat": -6.971602399923363,
+    "lng": 107.57361592619395,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-5",
+    "name": "RANCAMANYAR",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/MLhHQFNqih/s.m3u8",
+    "lat": -6.985117774341624,
+    "lng": 107.59325463229673,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-6",
+    "name": "CIPARAY",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/s0BPNnOcMS/s.m3u8",
+    "lat": -7.035640622026238,
+    "lng": 107.71325022195666,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-7",
+    "name": "KATAPANG",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/08fP29L14l/s.m3u8",
+    "lat": -6.9989718886187084,
+    "lng": 107.5537825944597,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-8",
+    "name": "JEMBATAN TOL GBI",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/nDLIJn8RtI/s.m3u8",
+    "lat": -6.9989718886187084,
+    "lng": 107.5537825944597,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-9",
+    "name": "POM MINI ARAH UTARA",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/Ub72Zo7KZf/s.m3u8",
+    "lat": -6.9989718886187084,
+    "lng": 107.5537825944597,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-10",
+    "name": "JALAN LASWI KP.SENI GIRIHARJA ARAH UTARA",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/EwbL3FSTRI/s.m3u8",
+    "lat": -6.9989718886187084,
+    "lng": 107.5537825944597,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-11",
+    "name": "JALAN LASWI KP.SENI GIRIHARJA ARAH SELATAN",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/TfSf3jIO6T/s.m3u8",
+    "lat": -6.9989718886187084,
+    "lng": 107.5537825944597,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  },
+  {
+    "id": "kab-12",
+    "name": "HARMONI BATUSARI ARAH SELATAN",
+    "src": "https://cctv.bandungkab.go.id/crIDWz6HaTfUfMzC6jvNoW4pHTcOB7/hls/dishub01/4SFQu911bk/s.m3u8",
+    "lat": -6.9989718886187084,
+    "lng": 107.5537825944597,
+    "regionLabel": "Soreang (Kab.)",
+    "corridor": "soreang"
+  }
+]

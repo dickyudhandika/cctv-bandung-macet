@@ -1,75 +1,75 @@
 # Combined upstreams
-> One wall over Pelindung and ATCS Dishub: 454 cameras, one tile each, with an ATCS alternate where the two overlap.
+> One wall over four public sources: Pelindung, ATCS Dishub, ATCS KBB and Dishub Kab. Bandung — 508 cameras, one tile each, with alternates where names match.
 
-*Rev 2026-11-30. Plan: none — owner split Phase 4 straight to tasks (`TASKS.md` Log exception). Tasks: BACKEND6, BACKEND7, BACKEND8, UI6.*
+*Rev 2026-12-02. Plan: [`more-cctv-sources.md`](../../2-plans/more-cctv-sources.md) (grilled 2026-12-01). Tasks: BACKEND9–BACKEND12, UI10; UI6 still owns the multi-source player fallback.*
 
-**Status:** draft — data, API and liveness built; UI source fallback is UI6; not grilled.
+**Status:** draft — data, API, liveness, coverage and UI10 credit/region label built; UI6 source fallback still open.
 
 ---
 
 ## 1. What it is
 
-The wall used to read only Pelindung. It now merges Pelindung's 436 cameras with ATCS Dishub's 29:
+The wall used to read two sources; it now merges four:
 
-- **11 exact name matches** keep one Pelindung tile and gain an ATCS **alternate stream**. Both URLs travel in `streams`.
-- **18 ATCS-only cameras** join the list with ids `atcs-<id>` and their own kecamatan and corridors. They are the directional `VID …` angles and the extra SP cameras.
-- **454 cameras total.** The 11 matches are never duplicated as tiles.
+- **Pelindung** — 436 cameras, the base list.
+- **ATCS Dishub Kota Bandung** — 29 cameras; 11 exact-name matches become alternates on a Pelindung tile, 18 add angles.
+- **ATCS Dishub Kabupaten Bandung Barat (KBB)** — 58 listed; the **42** cameras on the Lembang/Padalarang corridors are added, ids `kbb-<uuid>`. Cililin, Cipatat, Cikalong, Batujajar and other off-corridor cameras are skipped.
+- **Dishub Kabupaten Bandung** — all **12** cameras, ids `kab-<id>`, HLS/TS with 68-second segments.
+- **508 cameras total.** The 11 ATCS matches are never duplicated as tiles.
 
-ATCS is a supplement, not a replacement. It covers 15 intersections; 22 of 29 streams were online at check time, and 7 returned 404.
+KBB and Kab. Bandung are supplements, not replacements. Their cameras are outside Kota Bandung and carry a `regionLabel` (`Lembang (KBB)`, `Padalarang (KBB)`, `Soreang (Kab.)`) instead of a city kecamatan.
 
 ## 2. How it works
 
-**Catalog.** [`fetch_atcs.py`](../../../fetch_atcs.py) posts to ATCS's three public Ajax endpoints:
+**Catalogs.** Each source has one fetch script and one committed JSON file; run by hand, never at request time:
 
-- `/ajax/lokasi` → 15 intersections with coordinates;
-- `/ajax/cctv-list` `id=<location>` → the cameras there;
-- `/ajax/cctv-info` `id=<camera>` → `{name, desc, src}`.
+- [`fetch_atcs.py`](../../../fetch_atcs.py) → `atcs.json` — the three ATCS Ajax endpoints; ~45 requests.
+- [`fetch_kbb.py`](../../../fetch_kbb.py) → `kbb.json` — `GET https://atcs.bandungbaratkab.go.id/get-cctv`; the stream is `https://atcs-dishubkbb.urbanaccess.net/memfs/<uuid>.m3u8`. Ids come from the UUID in `link`, **never** from `alias` (one alias contains an HTML script tag).
+- [`fetch_kab.py`](../../../fetch_kab.py) → `kab.json` — parses the 12 inline `cctvData` entries on `dishub.bandungkab.go.id/cctv`.
 
-It writes [`atcs.json`](../../../atcs.json): 29 ordered `{id, name, src, location, lat, lng, kecamatan}`. The kecamatan is assigned with the same point-in-polygon helpers as `build_regions.py`, against `kec_osm.json`. The script makes about 45 requests with a 0.3 s gap; it is not called at runtime.
+**Merge.** `server.py`'s `merged_cams()` walks Pelindung first, adds ATCS alternates and ATCS-only cameras, then `_add_source()` appends KBB and Kab. cameras. A name match appends an alternate stream to an existing tile; otherwise the camera is a new tile. `stream_cctv` stays the primary URL so old clients keep working.
 
-**Merge.** `server.py`'s `merged_cams()` walks the Pelindung list first:
+**Region labels.** KBB/Kab. cameras have no Kota Bandung kecamatan; `kecamatan` is set to `regionLabel` (`Lembang (KBB)`, `Padalarang (KBB)`, `Soreang (Kab.)`), and `regionLabel` is also a top-level field.
 
-- Every camera gets `streams`: `[{"source": "pelindung", "url": …}]`.
-- If an ATCS camera's normalized name matches (`CCTV` prefix and `( IP CAM )` removed, whitespace collapsed, uppercase), the ATCS URL is appended as a second source and the ATCS row is marked used.
-- Every unused ATCS camera is appended as `atcs-<id>`, with `source: "atcs"`, `dinas: "DISHUB"`, the ATCS location coordinates, its `kecamatan`, and one ATCS stream.
+**Liveness.** `check_stream()` follows a master playlist to its first variant and checks the newest segment. Pelindung TS uses `HEAD`; if the origin sends no `Content-Length` (KBB and Kab. Bandung), it falls back to a bounded `GET`, which is what makes those feeds show `[LIVE]`. ATCS fMP4 uses `GET` because mediamtx answers `HEAD` with 404.
 
-`stream_cctv` stays the primary URL (Pelindung for matches, ATCS for new cameras), so old clients keep working. `kecamatan` and `corridors` behave exactly as before; ATCS-only corridors are listed in `corridors.json`.
+**Proxy.** `/hls` rewrites `URI="…"` attributes in `#EXT-X-MAP`, `#EXT-X-MEDIA`, `#EXT-X-KEY`, `#EXT-X-I-FRAME-STREAM-INF` and `#EXT-X-PART`, so ATCS fMP4 plays through the same local proxy as Pelindung TS. KBB and Kab. use ordinary TS manifests.
 
-**Liveness.** `check_stream()` follows a master playlist to its first variant, reads `#EXT-X-MAP` for fMP4, and checks the init and newest segment. Pelindung TS still uses `HEAD`; ATCS fMP4 uses `GET` because mediamtx answers `HEAD` with 404. `/api/cams` carries `live` per camera (true if any source is live) and `live` on each `streams` entry.
-
-**Proxy.** `/hls` rewrites `URI="…"` attributes in `#EXT-X-MAP`, `#EXT-X-MEDIA`, `#EXT-X-KEY`, `#EXT-X-I-FRAME-STREAM-INF` and `#EXT-X-PART`, so ATCS fMP4 plays through the same local proxy as Pelindung TS. See [`../hls-proxy/feature.md`](../hls-proxy/feature.md).
-
-**The wall.** The current player still starts from `stream_cctv`; `UI6` moves it to `streams` and switches source on a failed rebuild. Until then, the 18 ATCS-only cameras play (after the proxy and liveness changes) and the 11 matches still use Pelindung first.
+**The wall.** The current player starts from `stream_cctv`; `UI6` moves it to `streams` and switches source on a failed rebuild. KBB and Kab. cameras have one source each, so they play without UI6.
 
 ## 3. Surfaces
 
 | Surface | Lane | Notes |
 |---|---|---|
-| `fetch_atcs.py` → `atcs.json` | BACKEND | Rebuilt by hand, not by the server. |
-| `server.py` — `load_atcs()`, `merged_cams()`, `streams` on `/api/cams` | BACKEND | Merge is per request; 454 objects, cheap. |
-| `server.py` — `check_stream()` | BACKEND | Master playlists and fMP4, per-source liveness. |
+| `fetch_atcs.py`, `fetch_kbb.py`, `fetch_kab.py` → `atcs.json`, `kbb.json`, `kab.json` | BACKEND | One-off catalogs; the server only reads them. |
+| `server.py` — `load_atcs()`, `load_kbb()`, `load_kab()`, `merged_cams()`, `streams` on `/api/cams` | BACKEND | Merge is per request; 508 objects, cheap. |
+| `server.py` — `check_stream()` | BACKEND | Master playlists, fMP4 and the no-Content-Length TS fallback. |
 | `/hls` — fMP4 `URI` rewrite | BACKEND | `#EXT-X-MAP` is the one that matters here. |
 | `index.html` — source fallback | UI | [`UI6`](../../../TASKS.md); one tile per camera. |
-| `corridors.json` — `atcs-…` ids | BACKEND | Paskal/Cipaganti → Tol Pasteur; Buah Batu/Batununggal → Tol Buahbatu; Sumatera–Lembong → Alun-Alun. |
+| `index.html` — footer credit and region label | UI | [`UI10`](../../../TASKS.md). |
+| `corridors.json` — `kbb-…`, `kab-…` ids | BACKEND | Lembang/Padalarang/Soreang corridors; owner reviews names (`OWNER1`). |
+| `coverage.py` | BACKEND | Prints all 12 corridors; fails on 0 cameras or 0 live. |
 
 ## 4. Decisions
 
-- **Combine, don't replace.** Pelindung has 436 cameras; ATCS has 29 and is only 22/29 online. Dropping either loses coverage.
-- **Exact-name dedupe only.** The 11 exact matches are the same camera; merging them avoids duplicate tiles. Near-duplicates that differ by a suffix (for example ATCS `SP CIPAGANTI` vs Pelindung `SP CIPAGANTI PTZ`) stay separate until the owner reviews the list; a fuzzy merge could hide a real second view.
-- **ATCS is an alternate, not the primary.** ATCS has 2 s fMP4 and valid TLS, but lower resolution and a smaller, partly offline set. Pelindung remains the base; the UI tries the ATCS alternate when the primary fails (UI6).
-- **No runtime catalog scrapes.** `atcs.json` is committed like `cams.json`; the server never calls the ATCS Ajax endpoints while serving the wall.
-- **Offline ATCS cameras stay in the data.** The live-only toggle hides them; removing them from the list would make a temporary 404 look permanent.
-- **Re-streaming is still an owner decision.** No ATCS terms were found; `OWNER3` records the answer. This is the same question as `OWNER2` for Pelindung.
+- **Combine, don't replace.** Pelindung remains the base; ATCS adds alternates and angles; KBB closes Lembang/Padalarang; Kab. Bandung closes Soreang/south.
+- **Corridor-level, not everything.** KBB's 42 corridor cameras are in; Cililin, Cipatat, Cikalong and Batujajar are out. Rancaekek, Batujajar, Cimahi and Jasa Marga are parked (`more-cctv-sources.md` Q10 A).
+- **Exact-name dedupe only.** A fuzzy merge could hide a real second view; near-duplicates stay separate until the owner reviews them.
+- **KBB is an alternate/supplement, not a replacement.** Its player config declares **CC BY 4.0**, author DISHUB KBB; the wall must credit it.
+- **No runtime catalog scrapes.** The JSON files are committed; the server never calls the upstream catalogs while serving the wall.
+- **Offline cameras stay in the data.** The live-only toggle hides them; removing a camera because it is offline today would make a temporary failure look permanent.
+- **Cibiru/Cileunyi is not a corridor.** No exact public camera was found; it stays off the wall until one exists, with one `OWNER` ask.
 
 ## 5. Config and ops
 
 ```bash
-python3 fetch_atcs.py   # ~45 requests, ~20 s, writes atcs.json
+python3 fetch_atcs.py   # ~45 requests, ~20 s → atcs.json
+python3 fetch_kbb.py    # 1 request → kbb.json (42 corridor cameras of 58)
+python3 fetch_kab.py    # 1 request → kab.json (12 cameras)
+python3 coverage.py     # prints every corridor; exits 1 on 0 cameras/0 live
 ```
 
-Run it when ATCS adds or removes cameras or moves a location. It needs `kec_osm.json` for the kecamatan assignment; run `python3 fetch_kec.py` first only if that file is missing. The server reads `atcs.json` on every `/api/cams` request, so no restart is needed after a refresh. A code change to `server.py` still needs a restart.
-
-`atcs.json` is data; `fetch_atcs.py` is the only writer. The ATCS endpoints are unauthenticated and public; keep the 0.3 s gap and do not run the script in a loop.
+Run the fetch scripts when a source adds or removes cameras. The server reads the JSON on every `/api/cams` request, so no restart is needed after a catalog refresh; a code change to `server.py` still needs a restart. Keep the upstream scripts polite: one request per source for KBB/Kab., 0.3 s gaps for ATCS.
 
 ## 6. Attachments
 
