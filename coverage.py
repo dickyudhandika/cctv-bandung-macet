@@ -14,7 +14,7 @@ import server
 
 def main():
     cams = server.merged_cams(server.load_cams(), server.load_atcs(),
-                              server.load_kbb(), server.load_kab())
+                              server.load_kbb(), server.load_kab(), server.load_cimahi())
     live = server.check_live(cams)
     corridors = server.load_corridors()
     rows = []

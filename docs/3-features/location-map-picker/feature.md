@@ -9,7 +9,7 @@
 
 ## 1. What it is
 
-A `280px`-wide map card that floats over the bottom-right corner of the tile grid when `[MAP]` is on. It draws the 30 Kota Bandung kecamatan, three dashed outer zones (`Lembang (KBB)`, `Padalarang (KBB)`, `Soreang (Kab.)`), seven landmark labels and all 507 geolocated cameras as 4 × 4 px squares. A visitor who knows where they are going but not the kecamatan name clicks that spot; the grid then shows the cameras within `2 km`, nearest first. A local can switch to `[AREA]` and click a district instead. `[NEAR ME]` does the same from the browser's location.
+A `280px`-wide map card that floats over the bottom-right corner of the tile grid when `[MAP]` is on. It draws the 30 Kota Bandung kecamatan, four dashed outer zones (`Lembang (KBB)`, `Padalarang (KBB)`, `Soreang (Kab.)`, `Cimahi`), eight landmark labels and all 524 geolocated cameras as 4 × 4 px squares. A visitor who knows where they are going but not the kecamatan name clicks that spot; the grid then shows the cameras within `2 km`, nearest first. A local can switch to `[AREA]` and click a district instead. `[NEAR ME]` does the same from the browser's location.
 
 The map is on demand: every page load starts with it closed, so the grid shows all its tiles uncovered. The header `[MAP]` button opens it as a card at `>= 1024px` and as a full-height drawer over the grid below that; `[MAP]` again or `Esc` closes it. The grid keeps its full width either way: at `1280 × 800` with `6 × 6`, tiles are `203px` wide with the card open or closed, and the open card covers the bottom-right tiles until it is closed. It is drawn in the `terminal` look like the rest of the wall: monochrome tokens, 1px lines, square markers, no basemap, no third-party tiles. The card has a `border-strong` frame with 8px corner ticks so it reads as a separate surface over the tiles.
 
@@ -27,7 +27,7 @@ The map is on demand: every page load starts with it closed, so the grid shows a
 |---|---|
 | Kecamatan polygon | `1px` `var(--color-border-strong)`; hover fills `var(--color-muted)`; the active one has a `var(--color-primary)` stroke on a `muted` fill and is drawn last. |
 | Outer zone | `1px` dashed `var(--color-border-strong)`, under the city polygons. |
-| Landmark | 11px uppercase `muted-foreground` with a background-colour halo. `PASTEUR` is end-anchored and `DAGO` start-anchored so they don't collide; `PADALARANG` is start-anchored so it is not clipped at the card's left edge. |
+| Landmark | 11px uppercase `muted-foreground` with a background-colour halo. `PASTEUR` is end-anchored and `DAGO` start-anchored so they don't collide; `PADALARANG` is start-anchored so it is not clipped at the card's left edge; `CIMAHI` is lifted `0.7em` so it clears the end-anchored `PASTEUR` (4px gap at rest, no overlap when zoomed). |
 | Live camera | Solid `primary` 4 × 4 `<rect>`. |
 | Offline camera | Hollow: `background` fill with a 1px `muted-foreground` edge. |
 | Under a filter | Matching cameras keep `primary`; the rest drop to `border`. |
@@ -88,7 +88,7 @@ The request carries a token, and any manual pick or `[CLEAR]` invalidates it, so
 
 None: no new dependency, env var or endpoint beyond `BACKEND14`. The map needs `/api/regions`; without it the panel says `map unavailable`. **Restart `server.py` after pulling BACKEND14** — an older process serves `index.html` from disk but has no `/api/regions` route, so the panel reads `map unavailable` until the process is restarted. `[NEAR ME]` needs a secure context, which `localhost` and `127.0.0.1` are.
 
-**Verified 2026-12-02 (`UI13`, on-demand card)** with headless Chrome (Playwright, fresh contexts, `/hls` requests aborted so no stream reached the city servers) on the running `server.py` at `127.0.0.1:8765`. Counts depend on the live pool at the time (335 live of 508):
+**Verified 2026-12-02 (`UI13`, on-demand card)** with headless Chrome (Playwright, fresh contexts, `/hls` requests aborted so no stream reached the city servers) on the running `server.py` at `127.0.0.1:8765`. Counts depend on the live pool at the time (335 live of 508 at that check; Cimahi was added later the same day, taking the merged list to 525 and the map to 524 markers):
 
 | Check | Result |
 |---|---|

@@ -9,7 +9,7 @@
 
 ## 1. What it is
 
-The city API lists 436 cameras and its own header claims they are online. ATCS adds 29 sources (11 alternate streams and 18 new angles), ATCS KBB adds 42 Lembang/Padalarang cameras, and Dishub Kab. Bandung adds 12, for 508 cameras after dedupe. In practice a varying share serves video. The probe establishes which ones actually do before the wall marks a tile `[LIVE]`.
+The city API lists 436 cameras and its own header claims they are online. ATCS adds 29 sources (11 alternate streams and 18 new angles), ATCS KBB adds 42 Lembang/Padalarang cameras, Dishub Kab. Bandung adds 12, and Cimahi Smart City adds 17, for 525 cameras after dedupe. In practice a varying share serves video. The probe establishes which ones actually do before the wall marks a tile `[LIVE]`.
 
 ## 2. How it works
 
@@ -19,7 +19,7 @@ The city API lists 436 cameras and its own header claims they are online. ATCS a
 2. Reject anything that does not start with `#EXTM3U`.
 3. If it is a master playlist (`#EXT-X-STREAM-INF`), take the first variant line, resolve it, and fetch that media playlist.
 4. If the media playlist has `#EXT-X-MAP` (fMP4), `GET` the init segment and require bytes, then `GET` the newest segment and require more than 4 KB. mediamtx answers `HEAD` with 404, so fMP4 must use GET.
-5. Otherwise (the TS feeds), `HEAD` the last segment and require `Content-Length > 4096`. If the origin sends no `Content-Length` (KBB and Kab. Bandung use chunked responses), fall back to a bounded `GET` and require more than 4 KB.
+5. Otherwise (the TS feeds), `HEAD` the last segment and require `Content-Length > 4096`. If the origin sends no `Content-Length` (KBB, Kab. Bandung and Cimahi), fall back to a bounded `GET` and require more than 4 KB.
 
 `check_live(cams, max_age)` runs `check_one` over every camera in a `ThreadPoolExecutor(max_workers=20)` and caches the per-source result map with a timestamp. A camera is `live` if any of its sources is live; each `streams` entry gets its own `live` flag. Normal reads reuse the cache for 300s; `?recheck=1` sets `max_age=0`, which is what the `⟳` button calls.
 

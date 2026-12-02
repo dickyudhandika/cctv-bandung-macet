@@ -1,15 +1,15 @@
 # Visitor corridors
 > The way into Bandung a visitor names — a toll gate or a known road — as the wall's first-level grouping.
 
-*Rev 2026-12-02. Plan: none for the original nine; the new `lembang`, `padalarang` and `soreang` come from [`more-cctv-sources.md`](../../2-plans/more-cctv-sources.md). Tasks: BACKEND5, BACKEND7, BACKEND11, UI3, OWNER1.*
+*Rev 2026-12-02. Plan: none for the original nine; the new `lembang`, `padalarang` and `soreang` come from [`more-cctv-sources.md`](../../2-plans/more-cctv-sources.md), and `cimahi` from [`I05`](../../1-ideas/I05-cimahi-cctv.md). Tasks: BACKEND5, BACKEND7, BACKEND11, BACKEND15, UI3, OWNER1.*
 
-**Status:** draft — 12 corridors built; the new three are `BACKEND11` and await the owner review (`OWNER1`).
+**Status:** draft — 13 corridors built; the new four (`lembang`, `padalarang`, `soreang`, `cimahi`) await the owner review (`OWNER1`).
 
 ---
 
 ## 1. What it is
 
-`corridors.json` groups cameras into the routes a visitor would say out loud: Tol Pasteur, Tol Buahbatu, Mohamad Toha, Kopo, Ledeng–Setiabudi, Dago, the Alun-Alun–Braga–Asia Afrika loop, Riau, Cibaduyut, and the new Lembang, Padalarang and Soreang. They replace kecamatan as the first-level filter; kecamatan stay reachable for locals. Twelve corridors cover 154 of the 508 combined cameras; two cameras belong to two corridors.
+`corridors.json` groups cameras into the routes a visitor would say out loud: Tol Pasteur, Tol Buahbatu, Mohamad Toha, Kopo, Ledeng–Setiabudi, Dago, the Alun-Alun–Braga–Asia Afrika loop, Riau, Cibaduyut, and the new Lembang, Padalarang, Cimahi and Soreang. They replace kecamatan as the first-level filter; kecamatan stay reachable for locals. Thirteen corridors cover 171 of the 525 combined cameras; two cameras belong to two corridors.
 
 ## 2. How it works
 
@@ -30,20 +30,21 @@
 | Cibaduyut | 4 | `CIBADUYUT` |
 | Lembang | 19 | KBB `LEMBANG`, `BETRIX`, `FARMHOUSE`, `DARUL HIKAM`, `UNAI`, `LANGENSARI`, `ORCHID`, `PARATAG`, `INTIMETAL`, `GRAND HOTEL` |
 | Padalarang | 23 | KBB `PADALARANG`, `TAGOG`, `CIBURUY`, `CIKAMUNING`, `PURABAYA`, `FLYOVER`, `GIANT`, `SUNDIAL`, `KBP`, `GEDONG 5`, `CIMAREME 1 - PADALARANG` |
+| Cimahi | 17 | Cimahi Smart City channels: Kebon Kopi ×2, Baros ×3, Cihanjuang, Cimahi Mall, Sangkuriang, Alun-Alun ×3, Pasar Atas, Bunderan Pemkot ×2, Citeureup, Armed ×2 |
 | Soreang | 12 | Kab. Bandung `SP PEMDA`, `TOL SOROJA`, `GADING TUTUKA`, `KOPO SAYATI`, `RANCAMANYAR`, `CIPARAY`, `KATAPANG`, `JEMBATAN TOL GBI`, `POM MINI`, `LASWI` ×2, `HARMONI BATUSARI` |
 
 The Alun-Alun exclusion keeps the corridor on the centre loop: two `ALUN-ALUN` names sit in Cicendo and Ujung Berung, kilometres away. Coordinates were used only for that check, not to pull in nearby cameras with unrelated names.
 
 **ATCS merge.** The 11 ATCS cameras whose names exactly match a Pelindung camera are alternate streams on those tiles, not new corridor members. The 18 ATCS-only angles are added by location: Tol Pasteur gets the three Paskal views and Cipaganti; Tol Buahbatu gets the three Buah Batu views and Batununggal; Alun-Alun gets Sumatera–Lembong. The other ATCS cameras (Gedebage, Samsat, Cihampelas, Cicaheum) stay outside the corridors.
 
-**KBB and Kab. Bandung.** `kbb.json` keeps the **42 of 58** KBB cameras on the Lembang/Padalarang corridors, ids `kbb-<uuid>`; Cililin, Cipatat, Cikalong, Batujajar and other off-corridor cameras are skipped. `kab.json` keeps all **12** Dishub Kab. Bandung cameras, ids `kab-<id>`, on the Soreang corridor. Both are source-only cameras; none matches a Pelindung name exactly.
+**KBB, Kab. Bandung and Cimahi.** `kbb.json` keeps the **42 of 58** KBB cameras on the Lembang/Padalarang corridors, ids `kbb-<uuid>`; Cililin, Cipatat, Cikalong, Batujajar and other off-corridor cameras are skipped. `kab.json` keeps all **12** Dishub Kab. Bandung cameras, ids `kab-<id>`, on the Soreang corridor. `cimahi.json` keeps all **17** Cimahi Smart City channels, ids `cimahi-<channel>`, on the Cimahi corridor. All three are source-only cameras; none matches a Pelindung name exactly.
 
 **Overlap.** A camera may appear in more than one corridor. The two Cikapayang cameras (`CCTV DAGO 1-CIKAPAYANG 01`, `TM CIKAPAYANG DAGO_04`) are where Jl Riau becomes Jl Dago, so they list in both `riau` and `dago`; `/api/cams` returns `["dago", "riau"]` in file order.
 
 **The API.**
 
 - `GET /api/corridors` → `[{id, name}]` in file order. No other fields, no counts — the wall counts against its visible pool.
-- `GET /api/cams` → the merged 508-camera list (436 Pelindung + 18 ATCS-only + 42 KBB + 12 Kab. Bandung). Every camera keeps `kecamatan` and gains `corridors`, an array of ids, `[]` when it belongs to none; ATCS-only ids are `atcs-<id>`, KBB ids `kbb-<uuid>`, Kab. ids `kab-<id>`.
+- `GET /api/cams` → the merged 525-camera list (436 Pelindung + 18 ATCS-only + 42 KBB + 12 Kab. Bandung + 17 Cimahi). Every camera keeps `kecamatan` and gains `corridors`, an array of ids, `[]` when it belongs to none; ATCS-only ids are `atcs-<id>`, KBB ids `kbb-<uuid>`, Kab. ids `kab-<id>`, Cimahi ids `cimahi-<channel>`.
 - `server.py` reads the file per request, the same way it reads `regions.json`. It makes no upstream request for corridor data.
 
 **Missing data.** An id in `corridors.json` that no camera has is simply never matched; an empty or unreadable file yields `[]` and every camera gets `corridors: []`, so the wall falls back to kecamatan-only filtering instead of failing.
@@ -66,7 +67,7 @@ The Alun-Alun exclusion keeps the corridor on the centre loop: two `ALUN-ALUN` n
 - **Name match, not radius.** Camera names are specific (`TOL PASTEUR`, `BUBAT KORDON`, `SETIABUDI GERLONG`); a distance rule would drag in adjacent junctions whose cameras are not on the corridor. The only coordinate test rejects names that share a word with a distant place.
 - **Overlap is allowed.** Cikapayang belongs to both Riau and Dago because the road changes name there, not because the schema needed an example.
 - **ATCS-only cameras follow their location.** The Paskal views join Tol Pasteur, the Buah Batu views join Tol Buahbatu, Sumatera–Lembong joins the Alun-Alun loop. The 11 exact ATCS matches are alternate streams, so they do not add a second tile to a corridor.
-- **KBB and Kab. Bandung follow their corridors.** The KBB subset is Lembang/Padalarang only; the 12 Kab. Bandung cameras are Soreang. Off-corridor KBB cameras are not in `kbb.json`, so they cannot leak into a chip.
+- **KBB, Kab. Bandung and Cimahi follow their corridors.** The KBB subset is Lembang/Padalarang only; the 12 Kab. Bandung cameras are Soreang; all 17 Cimahi channels are Cimahi. Off-corridor KBB cameras are not in `kbb.json`, so they cannot leak into a chip. Cimahi membership comes from the source, not a name match, because its API has no coordinates.
 - **A camera can be in no corridor.** The wall still shows it under `All` and its kecamatan; corridors are a lens, not a partition.
 - **Cibiru/Cileunyi is not a corridor.** No exact public camera was found; it stays off the wall until one exists (`more-cctv-sources.md` Q4 C).
 
@@ -81,6 +82,7 @@ cams = {c["id"] for c in json.load(open("cams.json"))}
 cams |= {"atcs-" + a["id"] for a in json.load(open("atcs.json"))}
 cams |= {k["id"] for k in json.load(open("kbb.json"))}
 cams |= {k["id"] for k in json.load(open("kab.json"))}
+cams |= {k["id"] for k in json.load(open("cimahi.json"))}
 for corridor in json.load(open("corridors.json")):
     missing = [i for i in corridor["cameras"] if i not in cams]
     print(corridor["id"], len(corridor["cameras"]), "missing:", missing)
@@ -97,6 +99,12 @@ import json
 cams = {c["id"]: c["cctv_name"].strip() for c in json.load(open("cams.json"))}
 for a in json.load(open("atcs.json")):
     cams["atcs-" + a["id"]] = a["name"]
+for k in json.load(open("kbb.json")):
+    cams[k["id"]] = k["name"]
+for k in json.load(open("kab.json")):
+    cams[k["id"]] = k["name"]
+for k in json.load(open("cimahi.json")):
+    cams[k["id"]] = k["name"]
 for corridor in json.load(open("corridors.json")):
     print(f'\n{corridor["name"]} ({len(corridor["cameras"])})')
     for cid in corridor["cameras"]:

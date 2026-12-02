@@ -21,17 +21,17 @@
 
 ## Visitor corridors — `3-features/corridors/`
 
-**Toll gates and known roads as the wall's first-level filter, for visitors who don't know kecamatan.** `corridors.json` lists twelve corridors in display order with their camera ids, including the new `lembang`, `padalarang` and `soreang`; `/api/corridors` serves that order and every camera from `/api/cams` carries its corridor ids.
+**Toll gates and known roads as the wall's first-level filter, for visitors who don't know kecamatan.** `corridors.json` lists thirteen corridors in display order with their camera ids, including the new `lembang`, `padalarang`, `cimahi` and `soreang`; `/api/corridors` serves that order and every camera from `/api/cams` carries its corridor ids.
 
 - Detail: [`3-features/corridors/feature.md`](3-features/corridors/feature.md)
-- **Status:** built (2026-11-30); doc `draft` — not grilled.
+- **Status:** built (2026-11-30); Cimahi corridor added 2026-12-02 (`BACKEND15`); doc `draft` — not grilled.
 
 ## Combined upstreams — `3-features/combined-sources/`
 
-**One wall over four public sources: Pelindung, ATCS Dishub, ATCS KBB and Dishub Kab. Bandung.** Pelindung has 436 cameras; ATCS adds 18 angles and 11 alternates; ATCS KBB adds 42 Lembang/Padalarang cameras (of 58); Dishub Kab. Bandung adds 12 Soreang cameras. The merged list is **508 cameras**.
+**One wall over five public sources: Pelindung, ATCS Dishub, ATCS KBB, Dishub Kab. Bandung and Cimahi Smart City.** Pelindung has 436 cameras; ATCS adds 18 angles and 11 alternates; ATCS KBB adds 42 Lembang/Padalarang cameras (of 58); Dishub Kab. Bandung adds 12 Soreang cameras; Cimahi adds 17 active channels. The merged list is **525 cameras**.
 
 - Detail: [`3-features/combined-sources/feature.md`](3-features/combined-sources/feature.md)
-- **Status:** data, API, liveness, coverage and UI10 credit/region label built (2026-12-02); UI source fallback is `UI6`; doc `draft`.
+- **Status:** data, API, liveness, coverage, Cimahi (BACKEND15), UI10 credit/region label and the UI14 Cimahi credit built (2026-12-02); UI source fallback is `UI6`; doc `draft`.
 
 ## Liveness probe — `3-features/liveness-probe/`
 
@@ -49,14 +49,14 @@
 
 ## Region map — `3-features/region-map/`
 
-**Every camera id is assigned to a kecamatan by point-in-polygon, with a nearest-border fallback, and the same boundaries drive the map.** Boundaries come from OSM via Nominatim; the result is committed as `regions.json` so normal runs never re-geocode. `GET /api/regions` serves 30 simplified kecamatan polygons, three dashed outer zones for Lembang/Padalarang/Soreang, Bandung Raya bounds and landmark anchors, all cached in memory.
+**Every camera id is assigned to a kecamatan by point-in-polygon, with a nearest-border fallback, and the same boundaries drive the map.** Boundaries come from OSM via Nominatim; the result is committed as `regions.json` so normal runs never re-geocode. `GET /api/regions` serves 30 simplified kecamatan polygons, four dashed outer zones for Lembang/Padalarang/Soreang/Cimahi, Bandung Raya bounds and landmark anchors, all cached in memory.
 
 - Detail: [`3-features/region-map/feature.md`](3-features/region-map/feature.md)
-- **Status:** geometry endpoint built (2026-12-02); drawn by the location map picker (`UI11`, 2026-12-02).
+- **Status:** geometry endpoint built (2026-12-02); Cimahi outer zone added 2026-12-02 (`BACKEND15`); drawn by the location map picker (`UI11`, 2026-12-02).
 
 ## Location map picker — `3-features/location-map-picker/`
 
-**A small `280px` Bandung Raya map card, opened on demand over the bottom-right of the grid: drop a pin or pick a district and the grid shows the cameras there, nearest first.** Monochrome inline SVG from `/api/regions` and `/api/cams` — 30 kecamatan, three dashed outer zones, landmark labels, 507 square camera markers. `[PIN]` filters by Haversine radius (`1 / 2 / 5 km`, default `2`) with a widen / nearest-4 fallback; `[AREA]` sets the kecamatan; `[NEAR ME]` uses geolocation. Pin, corridor and kecamatan are one spatial filter at a time. Closed on every load, so no tile is covered at rest; `[MAP]` opens a `280 × 408` card with a `border-strong` frame and corner ticks at `>= 1024px` (the grid keeps its full width) or a full-height drawer below, and `[MAP]` or `Esc` closes it. Nothing is persisted.
+**A small `280px` Bandung Raya map card, opened on demand over the bottom-right of the grid: drop a pin or pick a district and the grid shows the cameras there, nearest first.** Monochrome inline SVG from `/api/regions` and `/api/cams` — 30 kecamatan, four dashed outer zones, landmark labels, 524 square camera markers. `[PIN]` filters by Haversine radius (`1 / 2 / 5 km`, default `2`) with a widen / nearest-4 fallback; `[AREA]` sets the kecamatan; `[NEAR ME]` uses geolocation. Pin, corridor and kecamatan are one spatial filter at a time. Closed on every load, so no tile is covered at rest; `[MAP]` opens a `280 × 408` card with a `border-strong` frame and corner ticks at `>= 1024px` (the grid keeps its full width) or a full-height drawer below, and `[MAP]` or `Esc` closes it. Nothing is persisted.
 
 - Detail: [`3-features/location-map-picker/feature.md`](3-features/location-map-picker/feature.md)
 - **Status:** built (2026-12-02); floating card (`UI12`, 2026-12-02); on-demand card and stronger frame (`UI13`, 2026-12-02).

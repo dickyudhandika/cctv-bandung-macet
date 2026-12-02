@@ -1,0 +1,155 @@
+[
+  {
+    "id": "cimahi-20",
+    "name": "Jl. Kebon Kopi (Simpang Kebon Kopi) 1",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=20",
+    "lat": -6.910322,
+    "lng": 107.562214,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-21",
+    "name": "Jl. Kebon Kopi (Simpang Kebon Kopi) 2",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=21",
+    "lat": -6.910322,
+    "lng": 107.562214,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-40",
+    "name": "Mahardika (Tugu Tangan baros) 40",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=40",
+    "lat": -6.891663,
+    "lng": 107.541743,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-41",
+    "name": "Mahardika (Tugu Tangan baros) 41",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=41",
+    "lat": -6.891663,
+    "lng": 107.541743,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-42",
+    "name": "Mahardika (Tugu Tangan baros) 42",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=42",
+    "lat": -6.891663,
+    "lng": 107.541743,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-46",
+    "name": "Jl. Jend. Amir Machmud (Simpang Cihanjuang Depan BJB)",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=46",
+    "lat": -6.87812,
+    "lng": 107.549373,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-47",
+    "name": "Cimahi Mall",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=47",
+    "lat": -6.878509,
+    "lng": 107.539515,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-50",
+    "name": "Sangkuriang",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=50",
+    "lat": -6.865654,
+    "lng": 107.538779,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-115",
+    "name": "Simpang Alun-Alun Gandawijaya 1",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=115",
+    "lat": -6.873191,
+    "lng": 107.542305,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-116",
+    "name": "Simpang Alun-Alun Gandawijaya 2",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=116",
+    "lat": -6.873191,
+    "lng": 107.542305,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-117",
+    "name": "Simpang Alun-Alun Gandawijaya 3",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=117",
+    "lat": -6.873191,
+    "lng": 107.542305,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-120",
+    "name": "Jl. Dra Hj Djulaeha (Pasar Atas)",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=120",
+    "lat": -6.869864,
+    "lng": 107.543467,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-122",
+    "name": "Jl Raden Demang Hardja Kusuma (Bunderan Pemkot) 2",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=122",
+    "lat": -6.8746,
+    "lng": 107.541,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-123",
+    "name": "Jl Raden Demang Hardja Kusuma (Bunderan Pemkot) 1",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=123",
+    "lat": -6.8746,
+    "lng": 107.541,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-133",
+    "name": "Jl. Kolonel Masturi (Simpang Citeureup)",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=133",
+    "lat": -6.861047,
+    "lng": 107.547521,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-135",
+    "name": "Armed 1",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=135",
+    "lat": -6.879879,
+    "lng": 107.5363,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  },
+  {
+    "id": "cimahi-195",
+    "name": "Armed 2",
+    "src": "https://demo-cctv.cimahikota.go.id/rtc/api/stream.m3u8?src=195",
+    "lat": -6.879879,
+    "lng": 107.5363,
+    "regionLabel": "Cimahi",
+    "corridor": "cimahi"
+  }
+]

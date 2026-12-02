@@ -73,7 +73,8 @@ class OuterZoneTest(unittest.TestCase):
                    if r["kind"] == "area"}
         for name, path in (("Lembang (KBB)", server.KBB),
                            ("Padalarang (KBB)", server.KBB),
-                           ("Soreang (Kab.)", server.KAB)):
+                           ("Soreang (Kab.)", server.KAB),
+                           ("Cimahi", server.CIMAHI)):
             zone = payload[name]
             x0, y0, x1, y1 = zone["bbox"]
             for cam in load(path):
@@ -98,14 +99,14 @@ class OuterZoneTest(unittest.TestCase):
 class RegionsPayloadTest(unittest.TestCase):
     def test_counts_bounds_and_landmarks(self):
         payload = server.regions_payload()
-        self.assertEqual(len(payload["regions"]), 33)
+        self.assertEqual(len(payload["regions"]), 34)
         self.assertEqual(len(payload["bounds"]), 4)
         x0, y0, x1, y1 = payload["bounds"]
         self.assertLess(x0, x1)
         self.assertLess(y0, y1)
         labels = [landmark["name"] for landmark in payload["landmarks"]]
         self.assertEqual(labels, ["ALUN-ALUN", "DAGO", "PASTEUR", "BUAHBATU",
-                                  "LEMBANG", "PADALARANG", "SOREANG"])
+                                  "LEMBANG", "PADALARANG", "SOREANG", "CIMAHI"])
 
     def test_payload_is_simplified_and_still_accurate(self):
         original = 0
@@ -127,10 +128,30 @@ class RegionsPayloadTest(unittest.TestCase):
     def test_camera_labels_are_covered(self):
         names = {r["name"] for r in server.regions_payload()["regions"]}
         cams = server.merged_cams(load(server.CACHE), load(server.ATCS),
-                                  load(server.KBB), load(server.KAB))
+                                  load(server.KBB), load(server.KAB), load(server.CIMAHI))
         for cam in cams:
             label = cam.get("kecamatan") or load(server.REGIONS).get(cam["id"], "Tanpa lokasi")
             self.assertTrue(label == "Tanpa lokasi" or label in names, label)
+
+
+class CimahiDataTest(unittest.TestCase):
+    def test_every_camera_has_a_stream_and_coordinate(self):
+        cams = load(server.CIMAHI)
+        self.assertEqual(len(cams), 17)
+        for cam in cams:
+            self.assertTrue(cam["id"].startswith("cimahi-"))
+            self.assertIn("rtc/api/stream.m3u8?src=", cam["src"])
+            self.assertEqual(cam["regionLabel"], "Cimahi")
+            self.assertEqual(cam["corridor"], "cimahi")
+            float(cam["lat"])
+            float(cam["lng"])
+
+    def test_merge_keeps_the_cimahi_source(self):
+        cams = server.merged_cams(load(server.CACHE), load(server.ATCS),
+                                  load(server.KBB), load(server.KAB), load(server.CIMAHI))
+        cimahi = [cam for cam in cams
+                  if any(s["source"] == "cimahi" for s in cam["streams"])]
+        self.assertEqual(len(cimahi), 17)
 
 
 class RegionsEndpointTest(unittest.TestCase):
@@ -151,10 +172,10 @@ class RegionsEndpointTest(unittest.TestCase):
             self.assertEqual(response.status, 200)
             self.assertIn("application/json", response.headers["Content-Type"])
             payload = json.load(response)
-        self.assertEqual(len(payload["regions"]), 33)
+        self.assertEqual(len(payload["regions"]), 34)
         kinds = [r["kind"] for r in payload["regions"]]
         self.assertEqual(kinds.count("kecamatan"), 30)
-        self.assertEqual(kinds.count("area"), 3)
+        self.assertEqual(kinds.count("area"), 4)
 
     def test_payload_is_cached_in_memory(self):
         first = server.regions_payload()

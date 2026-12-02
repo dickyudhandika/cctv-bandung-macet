@@ -4,12 +4,12 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
 
 ## Project
 
-**CCTV Bandung Macet** (repo `cctv-bandung-macet`) — *An anti-macet (anti-traffic-jam) app for people visiting Bandung: live road cameras today, alternative routes planned. Visitors first, locals second.* Today's build is a local wall of Bandung's public CCTV feeds from Pelindung, ATCS Dishub, ATCS KBB and Dishub Kab. Bandung, grouped by visitor corridor with kecamatan for locals. Why and for whom: [`docs/0-strategy.md`](docs/0-strategy.md).
+**CCTV Bandung Macet** (repo `cctv-bandung-macet`) — *An anti-macet (anti-traffic-jam) app for people visiting Bandung: live road cameras today, alternative routes planned. Visitors first, locals second.* Today's build is a local wall of Bandung's public CCTV feeds from Pelindung, ATCS Dishub, ATCS KBB, Dishub Kab. Bandung and Cimahi Smart City, grouped by visitor corridor with kecamatan for locals. Why and for whom: [`docs/0-strategy.md`](docs/0-strategy.md).
 
 **Stack:**
 - Frontend: one static `index.html` — vanilla JS, CSS custom properties, hls.js 1.5.17 from jsDelivr.
 - Backend / data: Python 3, standard library only (`http.server`, `urllib`); JSON files on disk.
-- Deploy: none. `python3 server.py` on `127.0.0.1:8765`; upstreams are `pelindung.bandung.go.id`, `atcs-dishub.bandung.go.id`, `atcs.bandungbaratkab.go.id` and `dishub.bandungkab.go.id`.
+- Deploy: none. `python3 server.py` on `127.0.0.1:8765`; upstreams are `pelindung.bandung.go.id`, `atcs-dishub.bandung.go.id`, `atcs.bandungbaratkab.go.id`, `dishub.bandungkab.go.id` and `demo-cctv.cimahikota.go.id`.
 
 ## Layout
 
@@ -21,6 +21,7 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
 - `fetch_atcs.py`, `atcs.json` — one-off ATCS Kota catalog refresh and the committed camera list.
 - `fetch_kbb.py`, `kbb.json` — ATCS KBB Lembang/Padalarang subset (42 of 58) and its catalog.
 - `fetch_kab.py`, `kab.json` — Dishub Kab. Bandung catalog (12 cameras).
+- `fetch_cimahi.py`, `cimahi.json` — Cimahi Smart City catalog (17 channels, hand-maintained coordinates).
 - `coverage.py` — prints every wall corridor with camera and live counts; exits 1 on a blind corridor.
 - `docs/` — single source of truth for product and strategy. **Read first when the question is "what should we build / how does it work / what does this term mean".** Structure: [`docs/README.md`](docs/README.md).
   - `docs/0-strategy.md` — the bet, rules of the game, risks, glossary.
@@ -37,7 +38,7 @@ Plans in `docs/` are specs. **Execution runs from [`TASKS.md`](TASKS.md)**, wher
 | Lane | Who runs it | Owns |
 |---|---|---|
 | **UI** | the UI row in [`SETUP.md`](SETUP.md) (frontier model) | `index.html`, `DESIGN.md`, `.ds4a/` — markup, styles, the design system, client-side state, animations, page copy, tile and control behavior. |
-| **BACKEND** | the BACKEND row in [`SETUP.md`](SETUP.md) (cheap model) | `server.py`, `fetch_kec.py`, `build_regions.py`, `fetch_atcs.py`, `fetch_kbb.py`, `fetch_kab.py`, `coverage.py`, `cams.json`, `atcs.json`, `kbb.json`, `kab.json`, `kec_osm.json`, `regions.json`, `.gitignore`, any new config. |
+| **BACKEND** | the BACKEND row in [`SETUP.md`](SETUP.md) (cheap model) | `server.py`, `fetch_kec.py`, `build_regions.py`, `fetch_atcs.py`, `fetch_kbb.py`, `fetch_kab.py`, `fetch_cimahi.py`, `coverage.py`, `cams.json`, `atcs.json`, `kbb.json`, `kab.json`, `cimahi.json`, `kec_osm.json`, `regions.json`, `.gitignore`, any new config. |
 | **OWNER** | the human | Upstream decisions: whether to use the feeds at all, what to ask the city, repo visibility, which kecamatan matter. Agents never execute these. |
 | **Extra roles** | their rows in `SETUP.md` | What each row's **Owns** column says. |
 
@@ -174,6 +175,7 @@ python3 build_regions.py          # re-assign every camera → regions.json
 python3 fetch_atcs.py             # refresh ATCS Kota catalog (~45 requests, ~20 s → atcs.json)
 python3 fetch_kbb.py              # refresh the KBB Lembang/Padalarang subset → kbb.json
 python3 fetch_kab.py              # refresh Dishub Kab. Bandung → kab.json
+python3 fetch_cimahi.py           # refresh Cimahi Smart City → cimahi.json
 python3 coverage.py               # every corridor: camera and live counts
 python3 -m unittest               # region geometry contract and /api/regions
 ```

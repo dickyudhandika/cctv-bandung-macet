@@ -11,6 +11,8 @@
 
 **Tasks:** `BACKEND9`–`BACKEND13` and `UI10` are **done**; `OWNER1` (corridor names) and `OWNER2` (Cibiru/Jasa Marga/terms) remain open.
 
+**Cimahi:** split separately on 2026-12-02 as Phase 10 (`BACKEND15`, `UI14`) after the HLS re-probe; it is outside this plan's scope. See [`I05`](../1-ideas/I05-cimahi-cctv.md).
+
 ---
 
 ## 1. Goal
@@ -54,7 +56,7 @@ Not the goal: a provincial camera dump. Off-corridor sources are parked in §2; 
 | **Dishub Kab. Bandung** — `dishub.bandungkab.go.id/cctv` | Dishub Kab. Bandung | **12** | HLS/TS on `cctv.bandungkab.go.id/.../hls/dishub01/<token>/s.m3u8`; ~68 s segments | Soreang/Pemda, Tol Soroja, Gading Tutuka, Kopo Sayati, Rancamanyar, Ciparay, Katapang; Laswi/Giriharja, GBI | None found | **Add all 12** |
 | **Kemenhub ATMS** — `binamarga.pu.go.id/play-hls/104/kemenhub` and `.../105/kemenhub` | Kemenhub (via Bina Marga catalog) | 2 (Rancaekek A/B) | HLS fMP4 on `mitradarat-vidstream.kemenhub.go.id/stream/<id>/index.m3u8`, 640×480–1280×720, 10–20 fps | East of Cileunyi; **off-corridor** now that Cibiru is dropped | Token in the player URL; no terms found | **Parked** |
 | **Bina Marga / PUPR** — `binamarga.pu.go.id/index.php/cctv-non-tol` | PUPR Ditjen Bina Marga | 1 Bandung-area (Jembatan Batujajar) + Padalarang on an Apace page | HLS via `apps.ptbtu.com:8078/hls-proxy/<id>/index.m3u8`; Padalarang is a YouTube embed, not a raw feed | West; **off-corridor** | None found; Apace is a third party | **Parked** |
-| **Cimahi Smart City** — `smartcity.cimahikota.go.id/cctv` | Diskominfo Kota Cimahi | **17** active | `GET /api/v1/channels` → **WebRTC/MP4/MJPEG** (`rtc/stream.html`), not HLS | Cimahi: Kebon Kopi, Baros, Cihanjuang, Cimahi Mall, Alun-Alun, Citeureup | None found | **Parked** — needs a non-HLS player |
+| **Cimahi Smart City** — `smartcity.cimahikota.go.id/cctv` | Diskominfo Kota Cimahi | **17** active | `GET /api/v1/channels` → **HLS** at `rtc/api/stream.m3u8?src=<channel>` (go2rtc; `rtc/stream.html` is the WebRTC/MSE player, but HLS is also exposed) | Cimahi: Kebon Kopi, Baros, Cihanjuang, Cimahi Mall, Alun-Alun, Citeureup | None found | **Parked** — verdict predates the 2026-12-02 HLS re-probe; see [`I05`](../1-ideas/I05-cimahi-cctv.md) |
 | **Travoy / Jasa Marga** — `jmlive.jasamarga.com/hls/<ruasId>/<keyId>/index.m3u8` | Jasa Marga | **605** in the BPJT catalog | **604 of 605 answer `200` with a zero-byte body**; the one that plays (Gempol-Pasuruan KM 797+550, short slug) is ~600 km east. 0 of Bandung's 40 Jasa Marga cameras. URL carries no token — their own bundle builds it verbatim, and their `/cctv2/<uuid>` embed renders an empty Vue mount | Toll approaches | App terms; prior profile says not a data source | **Dead, not parked** — origin-side, see §3 |
 | **BPJT** — `bpjt.pu.go.id/cctv/` | Badan Pengatur Jalan Tol | **1,530 cameras / 82 ruas** as inline JSON (`streamhls`, `stream`, `bujt`, `nama_km`, `lat`, `lon`, `status`) | Holds each operator's HLS URL; hosts no video of its own. Bandung corridors: Cipularang 23, Padalarang–Cileunyi 17, Soreja 5 + Integration 4, Cisumdawu 5 — **all 54 dead at re-probe** | — | None found | **Catalog / re-probe target** — not a live source |
 | **Third-party re-streamers** — e.g. `cctvnusantara.com`, *CCTV ATCS Indonesia Live* | third parties | claims 6,500+; apps re-serve ATCS | Only a public HLS qualifies; no public HLS found yet | Could cover any corridor | Unknown; app terms | **Policy only** — label `[3rd-party]` if one surfaces |
@@ -75,7 +77,7 @@ Not the goal: a provincial camera dump. Off-corridor sources are parked in §2; 
 - **The KBB subset is 42 of 58** — 19 Lembang and 23 Padalarang. The cameras whose names or coordinates sit on those corridors are in; Cililin, Cipatat, Cikalong and Batujajar are skipped. The exact list is selected in `fetch_kbb.py`; the 58-camera catalog stays as the source of record.
 - **Kab. Bandung** embeds its 12 cameras directly in the page's JavaScript (no API call). A sampled `streamUrl` returned a `#EXTM3U` media playlist with `#EXT-X-TARGETDURATION:68` and 68-second TS segments — a very low-frequency feed, fine for a road snapshot but not smooth video.
 - **Kemenhub Rancaekek** is reached through a Bina Marga `play-hls` page; the stream path itself is public. It is parked because Rancaekek is east of Cileunyi, not on a wall corridor.
-- **Cimahi** is a 17-channel JSON API, but its player is `rtc/stream.html?src=<n>&mode=mse,mp4,mjpeg` — WebRTC/Media Source, not HLS. Parked because a second player path is out of scope.
+- **Cimahi** is a 17-channel JSON API. **2026-12-02 re-probe:** the same go2rtc origin also serves HLS at `rtc/api/stream.m3u8?src=<channel>` — master, 0.5 s media playlist and a segment were verified through `/hls` (171 KB, `video/mp2t`). The "second player path" blocker is gone; the parking decision (Q9) needs an owner reversal. Evidence: [`I05`](../1-ideas/I05-cimahi-cctv.md).
 - **No exact Cibiru camera** appeared in Pelindung (436 names), ATCS Kota (29), ATCS KBB (58), Kab. Bandung (12), or the Bina Marga national catalog (100 map rows).
 - **2026-12-02: no third-party HLS.** `cctvnusantara.com`'s `/embed` is a Cloudflare-shielded Next.js app with no `m3u8`; the *CCTV ATCS Indonesia* app family is app-only (competitor profile). No third-party source was added; the `[3rd-party]` policy stands.
 - **Jasa Marga is dead, not gated (re-probed 2026-12-02).** 604 of 605 manifests return a zero-byte `200`, their own player carries no token to copy, and their embed renders nothing. Full detail in §3.1.
@@ -157,7 +159,7 @@ The plan does not pretend a source exists. If a wall corridor has no camera, the
 | 6 | Credit and region labels? | footer + region label / per-tile badge / none | **Footer source credit + `regionLabel`; no per-tile badge.** |
 | 7 | Does the coverage check gate done? | yes / owner spot-check / both | **Yes.** A wall corridor with 0 cameras or 0 live fails. |
 | 8 | Which source ships first? | KBB / Kab. Bandung / both | **Both in one phase.** |
-| 9 | Are Rancaekek, Batujajar, Cimahi, Jasa Marga in? | yes / only HLS ones / none | **None.** Parked; no new player path, no 502 retries. |
+| 9 | Are Rancaekek, Batujajar, Cimahi, Jasa Marga in? | yes / only HLS ones / none | **None.** Parked; no new player path, no 502 retries. *Cimahi's blocker was removed on 2026-12-02 (HLS found); the owner reversed this for Cimahi, now Phase 10 (`BACKEND15`, `UI14`), outside this plan — see [`I05`](../1-ideas/I05-cimahi-cctv.md).* |
 | 10 | What do we call the new areas? | reuse existing / new visitor names / one Bandung Raya chip | **New `lembang`, `padalarang`, `soreang` corridors; owner reviews the names.** |
 | 11 | Third-party re-streamers? | public HLS only / reverse-engineer apps / none | **Public HLS only; label `[3rd-party]`; none verified in this pass.** |
 | 12 | Keep the Cibiru ask? | yes / no | **Yes — one `OWNER` ask to Dishub Jabar/Kemenhub/PUPR.** |
@@ -184,5 +186,5 @@ Every item has exactly one lane. A mixed item becomes two rows (BACKEND contract
 - **New region labels.** KBB and Kab. Bandung cameras have no Kota Bandung kecamatan. A wrong fallback (for example filing Lembang under a city district) would be worse than an explicit `Lembang (KBB)` label.
 - **Cibiru is deliberately off the wall.** No `[NO CAMERA]` chip; the risk is that a visitor reads the wall as complete when the second-busiest corridor is missing. The `OWNER` ask is the mitigation; if it fails, the strategy’s risk list must say so.
 - **Third-party re-streamers are allowed only with a public HLS.** None is verified. If one surfaces, it must be labelled `[3rd-party]`, credited, and its terms recorded as unknown; it never replaces an official source.
-- **Parked sources can creep back.** Rancaekek, Batujajar, Cimahi and Jasa Marga are out of this pass; adding Cimahi needs a WebRTC player, and Jasa Marga needs a session/referer. Do not smuggle them into the merge.
+- **Parked sources can creep back.** Rancaekek, Batujajar, Cimahi and Jasa Marga are out of this pass; adding Cimahi needed a WebRTC player, but the 2026-12-02 re-probe found HLS on the same origin ([`I05`](../1-ideas/I05-cimahi-cctv.md)), so the owner reversed Q9 and it now runs as Phase 10, outside this plan. Jasa Marga needs a session/referer. Do not smuggle them into the merge.
 - **The coverage check only knows wall corridors.** A blind spot that is not a corridor (Cibiru) will not fail it. That is deliberate, not an oversight.

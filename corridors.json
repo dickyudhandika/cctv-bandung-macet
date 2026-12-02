@@ -210,6 +210,29 @@
     ]
   },
   {
+    "id": "cimahi",
+    "name": "Cimahi",
+    "cameras": [
+      "cimahi-20",
+      "cimahi-21",
+      "cimahi-40",
+      "cimahi-41",
+      "cimahi-42",
+      "cimahi-46",
+      "cimahi-47",
+      "cimahi-50",
+      "cimahi-115",
+      "cimahi-116",
+      "cimahi-117",
+      "cimahi-120",
+      "cimahi-122",
+      "cimahi-123",
+      "cimahi-133",
+      "cimahi-135",
+      "cimahi-195"
+    ]
+  },
+  {
     "id": "soreang",
     "name": "Soreang",
     "cameras": [

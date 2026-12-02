@@ -11,7 +11,7 @@
 
 `regions.json` maps each camera `id` to a district name. The wall reads it on every `/api/cams` call and never asks a geocoder at runtime. Two scripts produce it: `fetch_kec.py` downloads the district boundaries, `build_regions.py` assigns each camera.
 
-`GET /api/regions` serves the same boundaries as drawable geometry for the map panel: 30 simplified Kota Bandung kecamatan polygons, three dashed outer zones for `Lembang (KBB)`, `Padalarang (KBB)` and `Soreang (Kab.)`, Bandung Raya `bounds`, and seven landmark anchors. It reads only committed files and never calls an upstream.
+`GET /api/regions` serves the same boundaries as drawable geometry for the map panel: 30 simplified Kota Bandung kecamatan polygons, four dashed outer zones for `Lembang (KBB)`, `Padalarang (KBB)`, `Soreang (Kab.)` and `Cimahi`, Bandung Raya `bounds`, and eight landmark anchors. It reads only committed files and never calls an upstream.
 
 ## 2. How it works
 
@@ -42,9 +42,9 @@
 1. Reads `kec_osm.json` and normalizes every district name with `build_regions.pretty()`, so `Astanaanyar` becomes `Astana Anyar` and matches `/api/cams` `kecamatan`.
 2. Keeps each outer ring, closes it, and simplifies it with pure-Python Douglas-Peucker at `0.0008°` (~90 m). The 9,156 source vertices become 698; the full payload is ~24.7 KB.
 3. Emits each district with `kind: "kecamatan"`, its `bbox`, an area centroid `center`, and `rings`.
-4. Builds one `kind: "area"` zone per outer label: the convex hull of that label's `kbb.json`/`kab.json` cameras, scaled outward by `0.01°` (~1.1 km) so stacked coordinates (six Soreang cameras share one point) stay clickable. Ids are `lembang`, `padalarang`, `soreang`.
+4. Builds one `kind: "area"` zone per outer label: the convex hull of that label's `kbb.json`/`kab.json`/`cimahi.json` cameras, scaled outward by `0.01°` (~1.1 km) so stacked coordinates (six Soreang cameras share one point) stay clickable. Ids are `lembang`, `padalarang`, `soreang`, `cimahi`.
 5. Unions every region bbox into `bounds` and pads it by `0.01°` (~29.8 × 28.2 km of geometry becomes ~33 × 32.5 km of frame).
-6. Adds landmark anchors: four fixed city labels (`ALUN-ALUN`, `DAGO`, `PASTEUR`, `BUAHBATU`) plus the centre of each outer zone (`LEMBANG`, `PADALARANG`, `SOREANG`).
+6. Adds landmark anchors: four fixed city labels (`ALUN-ALUN`, `DAGO`, `PASTEUR`, `BUAHBATU`) plus the centre of each outer zone (`LEMBANG`, `PADALARANG`, `SOREANG`, `CIMAHI`).
 
 ## 3. Surfaces
 
@@ -63,7 +63,7 @@
 - **Nearest vertex as the fallback.** Only for points outside every polygon; it keeps the city-edge cameras in a plausible district instead of an "unknown" bucket.
 - **Commit the output.** Rebuilding needs Nominatim and 35 seconds; normal runs must not depend on either.
 - **`0.0008°` Douglas-Peucker, not raw OSM rings.** It drops 92% of the vertices while every district stays within `0.0008°` of its OSM outline (worst measured bbox shift `0.00077°`), which keeps the inline SVG small.
-- **Hull plus padding for the outer zones, not extra OSM fetches.** `kbb.json` and `kab.json` already say which cameras exist outside the city; a dashed approximate zone is honest about that boundary and matches the design system's absence idiom.
+- **Hull plus padding for the outer zones, not extra OSM fetches.** `kbb.json`, `kab.json` and `cimahi.json` already say which cameras exist outside the city; a dashed approximate zone is honest about that boundary and matches the design system's absence idiom.
 - **Bounds from geometry files, not `/api/cams`.** The endpoint stays offline and stable regardless of liveness.
 - **Cache for the process lifetime.** The geometry changes only when the committed files change, which already needs a BACKEND task and a restart.
 
@@ -75,7 +75,7 @@ python3 build_regions.py  # writes regions.json and prints counts
 python3 -m unittest       # region geometry contract and /api/regions
 ```
 
-Run the first two in that order, only when boundaries change or the city adds cameras outside the current map. The Nomad-ish `User-Agent` in `fetch_kec.py` carries a contact address, as Nominatim requires. `/api/regions` needs no rebuild: it reads `kec_osm.json`, `kbb.json` and `kab.json` on its first request.
+Run the first two in that order, only when boundaries change or the city adds cameras outside the current map. The Nomad-ish `User-Agent` in `fetch_kec.py` carries a contact address, as Nominatim requires. `/api/regions` needs no rebuild: it reads `kec_osm.json`, `kbb.json`, `kab.json` and `cimahi.json` on its first request.
 
 ## 6. Attachments
 

@@ -34,6 +34,7 @@ CORRIDORS = os.path.join(HERE, "corridors.json")
 ATCS = os.path.join(HERE, "atcs.json")
 KBB = os.path.join(HERE, "kbb.json")
 KAB = os.path.join(HERE, "kab.json")
+CIMAHI = os.path.join(HERE, "cimahi.json")
 KEC = os.path.join(HERE, "kec_osm.json")
 SIMPLIFY_TOLERANCE = 0.0008
 ZONE_PADDING = 0.01
@@ -48,6 +49,7 @@ _outers = [
     ("Lembang (KBB)", "kbb"),
     ("Padalarang (KBB)", "kbb"),
     ("Soreang (Kab.)", "kab"),
+    ("Cimahi", "cimahi"),
 ]
 _lock = threading.Lock()
 _state = {"cams": None, "live": {}, "checked_at": 0, "regions": None}
@@ -89,6 +91,10 @@ def load_kab():
     return _read_json(KAB, [])
 
 
+def load_cimahi():
+    return _read_json(CIMAHI, [])
+
+
 def _name_key(name):
     name = re.sub(r"^\s*CCTV\s+", "", name or "", flags=re.I)
     name = re.sub(r"\(\s*IP CAM\s*\)", "", name, flags=re.I)
@@ -119,7 +125,7 @@ def _add_source(out, cameras, source, dinas):
         by_name[key] = new
 
 
-def merged_cams(pelindung, atcs, kbb=None, kab=None):
+def merged_cams(pelindung, atcs, kbb=None, kab=None, cimahi=None):
     by_name = {_name_key(a["name"]): a for a in atcs if a.get("name")}
     used = set()
     out = []
@@ -146,6 +152,7 @@ def merged_cams(pelindung, atcs, kbb=None, kab=None):
         })
     _add_source(out, kbb or [], "kbb", "DISHUB KBB")
     _add_source(out, kab or [], "kab", "DISHUB KAB. BANDUNG")
+    _add_source(out, cimahi or [], "cimahi", "DISKOMINFO CIMAHI")
     return out
 
 
@@ -407,7 +414,7 @@ def _build_regions_payload():
         regions.append({"id": _slug(name), "name": name, "kind": "kecamatan",
                         "bbox": _bbox(rings), "center": _ring_center(rings[0]),
                         "rings": rings})
-    sources = {"kbb": load_kbb(), "kab": load_kab()}
+    sources = {"kbb": load_kbb(), "kab": load_kab(), "cimahi": load_cimahi()}
     for name, source in _outers:
         regions.append(_outer_zone(name, sources[source]))
     x0, y0, x1, y1 = _bbox([ring for region in regions for ring in region["rings"]])
@@ -465,7 +472,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/cams":
             cams = merged_cams(load_cams(force=qs.get("refresh") == ["1"]), load_atcs(),
-                               load_kbb(), load_kab())
+                               load_kbb(), load_kab(), load_cimahi())
             live = check_live(cams, max_age=0 if qs.get("recheck") == ["1"] else 300)
             regions = load_regions()
             members = corridors_by_camera(load_corridors())
@@ -511,7 +518,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
     print(f"fetching camera list…", flush=True)
-    cams = merged_cams(load_cams(), load_atcs(), load_kbb(), load_kab())
+    cams = merged_cams(load_cams(), load_atcs(), load_kbb(), load_kab(), load_cimahi())
     print(f"{len(cams)} cameras listed", flush=True)
     print(f"wall running at http://localhost:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

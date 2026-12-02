@@ -33,7 +33,7 @@
 - **Rewrite tag URIs too.** fMP4 HLS carries `#EXT-X-MAP:URI="init.mp4"`; leaving it untouched sends the player to localhost for the init segment and the stream never starts. The same rewrite covers keys, alternate renditions, I-frame playlists, and parts.
 - **No cache.** Segments are live; caching them would show stale video and grow disk use. `no-store` also keeps hls.js from serving a fragment twice.
 - **Accept any http(s) target.** The proxy is a localhost-only convenience, not a router; adding an allowlist would break stream hosts that move between CDNs. It does mean the process must never be exposed beyond loopback — see [`../../0-strategy.md`](../../0-strategy.md) risks.
-- **Verified TLS.** Every upstream — Pelindung, ATCS, ATCS KBB and Dishub Kab. Bandung — validates against the default CA store with hostname checking (checked 2026-12-02), so verification is no longer disabled.
+- **Verified TLS.** Every upstream — Pelindung, ATCS, ATCS KBB, Dishub Kab. Bandung and Cimahi — validates against the default CA store with hostname checking (checked 2026-12-02), so verification is no longer disabled.
 
 ## 5. Config and ops
 

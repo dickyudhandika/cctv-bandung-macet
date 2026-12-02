@@ -269,7 +269,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><b><span class="prompt">&gt; </span>cctv bandung macet<span class="cursor" aria-hidden="true">▌</span></b><span title="Live feeds from Pelindung, ATCS Dishub, ATCS KBB and Dishub Kab. Bandung">Pelindung + ATCS Dishub</span></div>
+  <div class="brand"><b><span class="prompt">&gt; </span>cctv bandung macet<span class="cursor" aria-hidden="true">▌</span></b><span title="Live feeds from Pelindung, ATCS Dishub, ATCS KBB, Dishub Kab. Bandung and Cimahi Smart City">Pelindung + ATCS Dishub</span></div>
   <div class="stat" id="stat">loading…</div>
   <div class="grow"></div>
   <input id="q" type="search" placeholder="filter cameras…" autocomplete="off">
@@ -342,7 +342,8 @@
   <span>Pelindung</span><span aria-hidden="true">·</span>
   <span>ATCS Dishub</span><span aria-hidden="true">·</span>
   <span>ATCS KBB (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>)</span><span aria-hidden="true">·</span>
-  <span>Dishub Kab. Bandung</span>
+  <span>Dishub Kab. Bandung</span><span aria-hidden="true">·</span>
+  <span>Cimahi Smart City</span>
 </footer>
 
 <script>
@@ -791,6 +792,7 @@ themeBtn.addEventListener('click', ()=>{
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const KM_PER_LAT = 110.574, MAX_ZOOM = 16, FIT_PAD_PX = 12, HIT_PX = 6, STACK_PX = 3, NEAR_PAD_DEG = 0.05;
 const LABEL_ANCHOR = {PASTEUR: 'end', DAGO: 'start', PADALARANG: 'start'};
+const LABEL_DY = {CIMAHI: '-0.7em'};
 const mapPanel = document.getElementById('map-panel');
 const mapToggle = document.getElementById('map-toggle');
 const mapSvg = document.getElementById('map-svg');
@@ -844,6 +846,7 @@ function initMap(data){
     const [x, y] = project(l.center[0], l.center[1]);
     const text = svgEl('text', {class: 'map-label', x: x.toFixed(3), y: y.toFixed(3),
                                 'text-anchor': LABEL_ANCHOR[l.name] || 'middle', 'dominant-baseline': 'middle'});
+    if(LABEL_DY[l.name]) text.setAttribute('dy', LABEL_DY[l.name]);
     text.textContent = l.name;
     mapLabelsG.append(text);
   });
