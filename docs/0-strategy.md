@@ -35,6 +35,10 @@ Today's build covers job 1 only, as a wall that runs on the owner's machine. The
 
 ## 3. Stages and gates
 
+**Now:** —
+
+*One stage at a time. Every new idea is checked against it (Rule 5 in [`AGENTS.md`](../AGENTS.md)), and only the `change-direction` skill changes it (Rule 8).*
+
 | Stage | What ships | Gate to continue |
 |---|---|---|
 | Wall | Grid of tiles, paging, solo, auto-advance, live-only filter | The wall plays live feeds on localhost with no console errors |

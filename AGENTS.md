@@ -24,7 +24,7 @@ Project context for coding agents (Claude Code, opencode, etc.). Read this first
 - `fetch_cimahi.py`, `cimahi.json` — Cimahi Smart City catalog (17 channels, hand-maintained coordinates).
 - `coverage.py` — prints every wall corridor with camera and live counts; exits 1 on a blind corridor.
 - `docs/` — single source of truth for product and strategy. **Read first when the question is "what should we build / how does it work / what does this term mean".** Structure: [`docs/README.md`](docs/README.md).
-  - `docs/0-strategy.md` — the bet, rules of the game, risks, glossary.
+  - `docs/0-strategy.md` — the bet, rules of the game, risks, glossary, and the **Now** stage (Rule 8).
   - `docs/1-ideas/` — raw ideas in the owner's words, before any plan (`I##-slug.md`).
   - `docs/2-plans/` — build scopes and plans.
   - `docs/3-features.md` — feature catalog (high level); detail per feature in `docs/3-features/<feature>/`.
@@ -58,7 +58,7 @@ The interview asks, per role: the agent, the model ID, the effort, the switch co
 
 1. **Who am I?** Find the row in `SETUP.md` whose agent and model match the ones you are running on — that row's role is your lane. No row matches → you are nobody for task work; stop and say: "`<ROLE>` work runs on `<agent>` + `<model>`. Switch with `<switch command>`." Non-task work — capturing an idea, editing docs, answering a question — runs on any agent.
 2. **Read `TASKS.md`.** If a task of yours is `[~]`, resume it.
-3. **Otherwise take the first `[ ]` task, top to bottom, whose `Needs` are all `[x]`.** The queue is newest-first, so that is the newest ready task.
+3. **Otherwise take the first `[ ]` task, top to bottom, whose `Needs` are all `[x]`.** The queue is newest-first, so that is the newest ready task. Rows under **Parked — not blocking** are not in the queue.
 4. **Owner check.** If it is not yours, **stop before touching code**:
    > Next task is `<ID> <title>`, owned by `<ROLE>`. Run it in `<agent>` on `<model>` (`<switch command>`).
 
@@ -81,7 +81,7 @@ A doc in `docs/` is a spec, not a work order.
 - When the user says **execute**, **run**, or **build** a plan:
   1. Check the plan has a `**Grilled:**` date. If not, grill it first.
   2. Check `TASKS.md` has a task for every plan item you'll touch.
-  3. If not, add them — one lane per task, with `Needs` and `Done when`, at the top of their phase — **before writing code**. A mixed item becomes a BACKEND task plus a UI task.
+  3. If not, add them — one lane per task, with `Needs` and `Done when`, at the top of their phase — **before writing code**. A mixed item becomes a BACKEND task plus a UI task. A new phase gets its `**For:**` line (Rule 8).
   4. Only then run the pre-flight and start.
 
 A plan stays `**Status:** reviewed` until all its tasks are `[x]`; then mark it `done` (and archive it unless it's evergreen).
@@ -98,12 +98,22 @@ Never mark `[x]` if checks fail. Blocked outside your lane → `[!]` with the re
 
 **Status markers:** `[ ]` todo · `[~]` in progress · `[x]` done · `[!]` blocked.
 
-### Rule 5 — Ideas are captured, not built
+### Rule 5 — Ideas are captured, then checked against Now
 
 A new idea, request, or complaint from the owner goes into [`docs/1-ideas/`](docs/1-ideas/README.md) as the next `I##-slug.md` (copy [`_template.md`](docs/1-ideas/_template.md)), status `[ ] raw`, with the owner's words kept verbatim under **Said**.
 
 - Capture only. Do not plan, design, or code it, and do not add it to `TASKS.md`.
-- Triage belongs to the owner or BACKEND: verdict `build` → write a plan in `docs/2-plans/` and grill it → split it into tasks (Rule 3); `park`; or `drop`.
+- **Then ask the owner once:** "Is this for **Now: <stage>**?", naming the stage on the **Now** line of [`docs/0-strategy.md`](docs/0-strategy.md). The answer is the idea's **Verdict**:
+
+  | Verdict | What happens next |
+  |---|---|
+  | `milestone` | Build it: a plan in `docs/2-plans/`, grilled, split into tasks (Rule 3). Its phase gets `**For:** milestone`. |
+  | `side quest` | Build it the same way. Its phase gets `**For:** side quest`. |
+  | `later` | Park it. It stays in `docs/1-ideas/` as `[~] triaged`. |
+  | `new direction` | The owner wants a different Now stage: run the `change-direction` skill first (Rule 8). |
+
+- **Never block.** If the owner says "just build it" without choosing, the verdict is `side quest`. The owner can `drop` an idea at any time.
+- **Skip the question** for a fix to work already in `TASKS.md`, and while the **Now** line is empty (`—` or `[FILL`). Then triage as before: the owner or BACKEND sets `build`, `park`, or `drop`.
 - An idea never jumps straight to code.
 
 ### Rule 6 — Skills live in one place
@@ -124,10 +134,11 @@ A skill is an optional how-to an agent loads on demand. It is not a rule: anythi
 |---|---|---|
 | `grilling` | vendored locally from [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grilling` | Every plan before `reviewed` (Rule 3) and every setup interview (Rule 0). Any agent, any role. |
 | `grill-me` | vendored locally from [`mattpocock/skills`](https://github.com/mattpocock/skills) `skills/productivity/grill-me` | The owner's `/grill-me` command; it only calls `grilling`. |
+| `change-direction` | copied locally from the [lockedin template](https://github.com/dickyudhandika/lockedin-project-structure) `.claude/skills/change-direction` | Every change of the **Now** stage (Rule 8). Any agent, any role; the owner answers. |
 
-Neither skill is committed; install both from [`mattpocock/skills`](https://github.com/mattpocock/skills) with `npx skills add` when you use an agent for planning.
+None of the three is committed. Install `grilling` and `grill-me` from [`mattpocock/skills`](https://github.com/mattpocock/skills) with `npx skills add` when you use an agent for planning, and copy `change-direction` from the template's `.claude/skills/change-direction/`.
 
-**Other vendored skills** (optional, load on demand — not must-use): the 53 marketing skills installed locally under `.claude/skills/` other than the two above, from [`coreyhaines31/marketingskills`](https://github.com/coreyhaines31/marketingskills), installed with `npx skills add coreyhaines31/marketingskills --skill '*' -a claude-code --copy`. Pins are in `skills-lock.json`; the skills themselves are gitignored. Update by re-running that command, never by editing them here.
+**Other vendored skills** (optional, load on demand — not must-use): the 53 marketing skills installed locally under `.claude/skills/` other than the three above, from [`coreyhaines31/marketingskills`](https://github.com/coreyhaines31/marketingskills), installed with `npx skills add coreyhaines31/marketingskills --skill '*' -a claude-code --copy`. Pins are in `skills-lock.json`; the skills themselves are gitignored. Update by re-running that command, never by editing them here.
 
 ```md
 ---
@@ -143,6 +154,14 @@ Instructions.
 ### Rule 7 — Delegate inside the session
 
 When a task needs another role's agent or model, look it up in `SETUP.md` and delegate it inside the current session with the tool's own delegation (a subagent, a delegate task, or a worker) so the brief, the work and the evidence stay together, and say so in the reply ("delegated inside this session/thread"). Before you hand off, check what the harness can spawn; hand off only when that role's agent or model is not reachable, and name the missing piece. Open a separate session, thread or worktree only when the owner asks for one; if you replace one, say the old one is closed. A delegated task keeps its owner lane — the delegating agent does not edit the other lane's files — and the delegation is recorded in the `TASKS.md` Log.
+
+### Rule 8 — One Now stage, changed on purpose
+
+[`docs/0-strategy.md`](docs/0-strategy.md) names one **Now** stage under "Stages and gates". It is the milestone every new idea is checked against (Rule 5).
+
+- **Only the `change-direction` skill changes the Now line.** Run it when the owner says "change direction", when an idea's verdict is `new direction`, or when the owner asks to set an empty Now line.
+- **Every phase says who it serves.** The line under each `## Phase` heading in `TASKS.md` is `**For:** milestone` or `**For:** side quest`. A phase without one is unsorted; the next direction change sorts it.
+- **Changing direction never deletes work.** Open rows that no longer serve the Now stage move, unchanged, to **Parked — not blocking**, and the change is one `DIRECTION` line in the Log.
 
 ## Naming
 
