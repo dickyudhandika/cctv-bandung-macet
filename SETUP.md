@@ -17,6 +17,15 @@ Re-recorded 2026-11-30 by the owner: UI moves to Claude Code on Opus 5.5 (high e
 
 What each role owns, file by file, is the **Lanes** table in [`AGENTS.md`](AGENTS.md).
 
+## Review roles
+
+Used by Rule 9 in [`AGENTS.md`](AGENTS.md). They own no files and have no task rows.
+
+| Role | Job | Agent | Model ID | Effort | Switch command |
+|---|---|---|---|---|---|
+| **REVIEW** | A fresh check of a finished code task. Reads, runs checks, returns a verdict; edits nothing. | Claude Code | `claude-sonnet-5-5` | high | `/model claude-sonnet-5-5` |
+| **ESCALATE** | One fix attempt after a second `block`. Where Opus already builds the lane, a fresh session at this effort. | Claude Code | `claude-opus-5-5` | xhigh | `/model claude-opus-5-5` |
+
 ## Extra roles
 
 | Role | Owns | Must-use skill | Agent | Model ID | Effort | Switch command |

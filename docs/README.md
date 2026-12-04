@@ -13,10 +13,11 @@ docs/
   0-strategy.md          # evergreen product truth — concept, mechanics, playbook
   3-features.md          # feature catalog (high level, one entry per feature)
   4-contract-requests.md # UI → BACKEND requests (lane workflow)
+  5-review.md            # evergreen: what blocks a task in review, and the reviewer brief
   README.md              # this file — how docs work
 ```
 
-The numbers are the pipeline stage, shared by folders and files: `0` strategy → `1` ideas → `2` plans → `3` features (the catalog `3-features.md` sits beside its `3-features/` folder) → `4` live contract requests → `9` archive. Explorers list folders before files, so the numbers order each group. `README.md` stays unnumbered so GitHub renders it. Use `5-`…`8-` for anything new that belongs between building and archiving.
+The numbers are the pipeline stage, shared by folders and files: `0` strategy → `1` ideas → `2` plans → `3` features (the catalog `3-features.md` sits beside its `3-features/` folder) → `4` live contract requests → `9` archive. Explorers list folders before files, so the numbers order each group. `README.md` stays unnumbered so GitHub renders it. Use `6-`…`8-` for anything new that belongs between building and archiving.
 
 Market research that feeds ideas lives outside this tree, in [`../competitor-profiles/`](../competitor-profiles/_summary.md). It is evidence, not a spec.
 
