@@ -168,7 +168,7 @@ When a task needs another role's agent or model, look it up in `SETUP.md` and de
 
 ### Rule 9 — Code gets a fresh review before done
 
-The session that builds a task never approves it. What blocks, the evidence it needs, and the reviewer brief are in [`docs/5-review.md`](docs/5-review.md). The REVIEW and ESCALATE rows are in [`SETUP.md`](SETUP.md).
+The session that builds a task never approves it. What blocks, the evidence it needs, and the reviewer brief are in [`docs/5-review.md`](docs/5-review.md). The REVIEW, BACKUP and ESCALATE rows are in [`SETUP.md`](SETUP.md).
 
 **Which tasks.** Every task that changes code, config, a migration, or a build. Skip it for docs-only work, a copy, spacing, or timing tweak, content the owner reads before it ships, and `OWNER` tasks. Anything that touches sign-in, user data, payments, secrets, migrations, or deploy is always reviewed, however small.
 
@@ -183,8 +183,10 @@ The session that builds a task never approves it. What blocks, the evidence it n
 7. **Still `block`** → `[!]`, with the open findings, for the owner.
 
 - **Owner decisions skip the queue.** A finding that needs a product choice, legal wording, or accepting a risk goes straight to the owner, at any step.
-- **No reviewer, no done.** If the harness cannot reach REVIEW, leave the task `[~]` and stop: "Review for `<ID>` runs on `<agent>` on `<model>` (`<switch command>`)." The builder never reviews its own work instead. The owner can waive a review for one task; record it in the Log.
-- **Log every round:** `YYYY-MM-DD <ID> REVIEW: <pass | block>, round <n>, <count> blocking, commits <first>..<last>`.
+- **Backup reviewer.** REVIEW can't be reached when its delegate fails to start, or ends with no verdict because of a usage limit, a sign-in problem, or an outage. Then delegate to BACKUP with the same brief. A `block` or a slow answer from REVIEW is no reason to switch, and BACKUP never stands in for ESCALATE. A BACKUP `block` counts as a round like any other. A BACKUP `pass` finishes the task (Rule 4) until REVIEW rechecks it.
+- **Recheck backup passes.** Before a session takes a task, it looks in the Log for a `BACKUP: pass` with no later `REVIEW:` line for that ID, and delegates each one to REVIEW with the same brief and commits. `pass` → log it. `block` → set the row back to `[ ]`, put the open findings in the Log, and tell the owner, at once if it is security, privacy, or data loss. If REVIEW still can't be reached, carry on and try next session.
+- **No reviewer, no done.** If the harness can reach neither REVIEW nor BACKUP, leave the task `[~]` and stop: "Review for `<ID>` runs on `<agent>` on `<model>` (`<switch command>`)." The builder never reviews its own work instead. The owner can waive a review for one task; record it in the Log.
+- **Log every round,** naming who reviewed: `YYYY-MM-DD <ID> <REVIEW | BACKUP>: <pass | block>, round <n>, <count> blocking, commits <first>..<last>`.
 
 ## Naming
 
