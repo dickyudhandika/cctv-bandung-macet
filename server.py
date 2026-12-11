@@ -15,6 +15,7 @@ import ssl
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -39,6 +40,8 @@ KEC = os.path.join(HERE, "kec_osm.json")
 SIMPLIFY_TOLERANCE = 0.0008
 ZONE_PADDING = 0.01
 BOUNDS_PADDING = 0.01
+HOST_PROBE_TIMEOUT = 3
+HOST_PROBE_URLS = 2
 _landmarks = [
     ("ALUN-ALUN", 107.6064, -6.9211),
     ("DAGO", 107.6126, -6.8990),
@@ -52,6 +55,7 @@ _outers = [
     ("Cimahi", "cimahi"),
 ]
 _lock = threading.Lock()
+_sweep_lock = threading.Lock()
 _state = {"cams": None, "live": {}, "checked_at": 0, "regions": None}
 
 
@@ -247,23 +251,99 @@ def check_stream(url):
         return False
 
 
-def check_one(cam):
-    streams = cam.get("streams") or [{"url": cam["stream_cctv"]}]
-    sources = [check_stream(s.get("url", "")) for s in streams]
-    return cam["id"], {"live": any(sources), "sources": sources}
+def stream_host(url):
+    return urllib.parse.urlparse(url or "").netloc
+
+
+def probe_host(urls):
+    for url in urls:
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=HOST_PROBE_TIMEOUT, context=CTX) as r:
+                r.read(512)
+            return True
+        except urllib.error.HTTPError:
+            return True
+        except Exception:
+            continue
+    return False
+
+
+def urls_by_host(cams):
+    urls = {}
+    for cam in cams:
+        streams = cam.get("streams") or [{"url": cam.get("stream_cctv", "")}]
+        for stream in streams:
+            url = stream.get("url", "")
+            host = stream_host(url)
+            if not host:
+                continue
+            bucket = urls.setdefault(host, [])
+            if len(bucket) < HOST_PROBE_URLS and url not in bucket:
+                bucket.append(url)
+    for bucket in urls.values():
+        if len(bucket) == 1:
+            bucket.append(bucket[0])
+    return urls
+
+
+def sweep_hosts(cams):
+    urls = urls_by_host(cams)
+    if not urls:
+        return frozenset()
+    with ThreadPoolExecutor(max_workers=min(8, len(urls))) as ex:
+        results = list(ex.map(lambda item: (item[0], probe_host(item[1])), list(urls.items())))
+    return frozenset(host for host, up in results if not up)
+
+
+def check_one(cam, down_hosts=frozenset()):
+    streams = cam.get("streams") or [{"url": cam.get("stream_cctv", "")}]
+    sources = [None if stream_host(s.get("url", "")) in down_hosts else check_stream(s.get("url", ""))
+               for s in streams]
+    return cam["id"], {"live": any(s is True for s in sources), "sources": sources}
+
+
+def stream_status(value):
+    if value is None:
+        return "unknown"
+    return "live" if value else "offline"
+
+
+def camera_status(streams):
+    states = {s.get("status") for s in streams}
+    if "live" in states:
+        return "live"
+    if "unknown" in states:
+        return "unknown"
+    return "offline"
 
 
 def check_live(cams, max_age=300):
-    with _lock:
-        fresh = _state["live"] and time.time() - _state["checked_at"] < max_age
-        if fresh:
-            return _state["live"]
-    with ThreadPoolExecutor(max_workers=20) as ex:
-        res = dict(ex.map(check_one, cams))
-    with _lock:
-        _state["live"] = res
-        _state["checked_at"] = time.time()
-    return res
+    def cached(since=0):
+        with _lock:
+            if not _state["live"]:
+                return None
+            if time.time() - _state["checked_at"] < max_age:
+                return _state["live"]
+            if since and _state["checked_at"] >= since:
+                return _state["live"]
+        return None
+
+    hit = cached()
+    if hit is not None:
+        return hit
+    started = time.time()
+    with _sweep_lock:
+        hit = cached(started)
+        if hit is not None:
+            return hit
+        down = sweep_hosts(cams)
+        with ThreadPoolExecutor(max_workers=20) as ex:
+            res = dict(ex.map(lambda cam: check_one(cam, down), cams))
+        with _lock:
+            _state["live"] = res
+            _state["checked_at"] = time.time()
+        return res
 
 
 def _rewrite_manifest(text, base):
@@ -479,10 +559,13 @@ class Handler(BaseHTTPRequestHandler):
             out = []
             for c in cams:
                 entry = live.get(c["id"]) or {}
-                sources = entry.get("sources") or []
-                streams = [{**s, "live": bool(sources[i]) if i < len(sources) else False}
+                sources = list(entry.get("sources") or [])
+                streams = [{**s,
+                            "live": sources[i] is True if i < len(sources) else False,
+                            "status": stream_status(sources[i] if i < len(sources) else False)}
                            for i, s in enumerate(c.get("streams", []))]
-                out.append({**c, "live": bool(entry.get("live")),
+                status = camera_status(streams)
+                out.append({**c, "live": status == "live", "status": status,
                             "streams": streams,
                             "kecamatan": c.get("kecamatan") or regions.get(c["id"], "Tanpa lokasi"),
                             "corridors": members.get(c["id"], [])})

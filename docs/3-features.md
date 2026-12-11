@@ -35,10 +35,10 @@
 
 ## Liveness probe — `3-features/liveness-probe/`
 
-**A feed counts as live only if its manifest parses and its newest segment has bytes.** Probes run 20 at a time, cached five minutes, and can be forced from the refresh button.
+**A feed counts as live only if its manifest parses and its newest segment has bytes.** Probes run 20 at a time, cached five minutes, and can be forced from the refresh button. One pre-flight probe per host per sweep means a host that stops answering reports `unknown` instead of costing 432 timeouts, and a sweep is single-flight.
 
 - Detail: [`3-features/liveness-probe/feature.md`](3-features/liveness-probe/feature.md)
-- **Status:** built (2026-11-30).
+- **Status:** built (2026-11-30); host-aware sweep and `status` field (`BACKEND16`, 2026-12-11).
 
 ## HLS proxy — `3-features/hls-proxy/`
 

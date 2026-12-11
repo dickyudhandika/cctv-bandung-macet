@@ -2,10 +2,13 @@
 """Tests for the region geometry contract and GET /api/regions."""
 import json
 import threading
+import time
 import unittest
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
+from unittest import mock
 
 import build_regions
 import server
@@ -255,6 +258,147 @@ class BuildRegionsGeometryTest(unittest.TestCase):
         self.assertEqual(build_regions.polygons_of(polygon), [[self.RING]])
         multi = {"type": "MultiPolygon", "coordinates": [[self.RING], [self.RING]]}
         self.assertEqual(len(build_regions.polygons_of(multi)), 2)
+
+
+class HostBreakerTest(unittest.TestCase):
+    def setUp(self):
+        self.saved_live = server._state["live"]
+        self.saved_checked = server._state["checked_at"]
+        server._state["live"] = {}
+        server._state["checked_at"] = 0
+
+    def tearDown(self):
+        server._state["live"] = self.saved_live
+        server._state["checked_at"] = self.saved_checked
+
+    def test_stream_host_keeps_the_port(self):
+        self.assertEqual(server.stream_host("https://pelindung.bandung.go.id:3443/a/b.m3u8"),
+                         "pelindung.bandung.go.id:3443")
+
+    def test_stream_host_is_empty_without_a_host(self):
+        self.assertEqual(server.stream_host(""), "")
+        self.assertEqual(server.stream_host(None), "")
+
+    def test_an_http_error_still_proves_the_host_is_up(self):
+        error = urllib.error.HTTPError("https://host.example/", 404, "not found", {}, None)
+        with mock.patch("urllib.request.urlopen", side_effect=error):
+            self.assertTrue(server.probe_host(["https://host.example/video/a.m3u8"]))
+
+    def test_a_dead_host_fails_after_both_urls(self):
+        urls = ["https://host.example/video/a.m3u8", "https://host.example/video/b.m3u8"]
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError("boom")) as urlopen:
+            self.assertFalse(server.probe_host(urls))
+        self.assertEqual(urlopen.call_count, len(urls))
+
+    def test_a_second_url_rescues_a_host_with_one_dead_camera(self):
+        urls = ["https://host.example/video/dead.m3u8", "https://host.example/video/live.m3u8"]
+        responses = [TimeoutError("boom"), mock.MagicMock()]
+
+        def fake_urlopen(*args, **kwargs):
+            result = responses.pop(0)
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            self.assertTrue(server.probe_host(urls))
+
+    def test_urls_by_host_keeps_two_and_repeats_a_single(self):
+        cams = [{"id": "a", "streams": [{"url": "https://dead.example/1.m3u8"}]},
+                {"id": "b", "streams": [{"url": "https://dead.example/2.m3u8"}]},
+                {"id": "c", "streams": [{"url": "https://dead.example/3.m3u8"}]},
+                {"id": "d", "streams": [{"url": "https://solo.example/only.m3u8"}]}]
+        urls = server.urls_by_host(cams)
+        self.assertEqual(urls["dead.example"],
+                         ["https://dead.example/1.m3u8", "https://dead.example/2.m3u8"])
+        self.assertEqual(urls["solo.example"],
+                         ["https://solo.example/only.m3u8", "https://solo.example/only.m3u8"])
+
+    def test_a_down_host_returns_unknown_and_is_never_probed(self):
+        cam = {"id": "x", "streams": [{"source": "pelindung",
+                                       "url": "https://pelindung.bandung.go.id:3443/video/a.m3u8"}]}
+        with mock.patch.object(server, "check_stream", side_effect=AssertionError("probed")):
+            _, entry = server.check_one(cam, frozenset({"pelindung.bandung.go.id:3443"}))
+        self.assertEqual(entry["sources"], [None])
+        self.assertFalse(entry["live"])
+
+    def test_sweep_marks_only_the_dead_host(self):
+        cams = [{"id": "a", "streams": [{"url": "https://dead.example/live/a.m3u8"}]},
+                {"id": "b", "streams": [{"url": "https://up.example/live/b.m3u8"}]}]
+        with mock.patch.object(server, "probe_host",
+                               side_effect=lambda urls: any("up.example" in url for url in urls)):
+            down = server.sweep_hosts(cams)
+        self.assertEqual(down, frozenset({"dead.example"}))
+
+    def test_one_probe_call_per_host_per_sweep(self):
+        cams = [{"id": str(i), "streams": [{"url": "https://dead.example/live/%d.m3u8" % i}]}
+                for i in range(5)]
+        with mock.patch.object(server, "probe_host", return_value=False) as probe:
+            self.assertEqual(server.sweep_hosts(cams), frozenset({"dead.example"}))
+        self.assertEqual(probe.call_count, 1)
+        self.assertEqual(len(probe.call_args[0][0]), server.HOST_PROBE_URLS)
+
+    def test_concurrent_requests_share_one_sweep(self):
+        cams = [{"id": "a", "streams": [{"url": "https://up.example/a.m3u8"}]}]
+        calls = []
+
+        def slow_check(url):
+            calls.append(url)
+            time.sleep(0.2)
+            return True
+
+        with mock.patch.object(server, "check_stream", side_effect=slow_check), \
+                mock.patch.object(server, "sweep_hosts", return_value=frozenset()):
+            threads = [threading.Thread(target=server.check_live, args=(cams, 0)) for _ in range(3)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join(10)
+        self.assertEqual(len(calls), 1)
+
+    def test_status_words(self):
+        self.assertEqual(server.stream_status(None), "unknown")
+        self.assertEqual(server.stream_status(True), "live")
+        self.assertEqual(server.stream_status(False), "offline")
+        self.assertEqual(server.camera_status([]), "offline")
+        self.assertEqual(server.camera_status([{"status": "offline"}, {"status": "unknown"}]), "unknown")
+        self.assertEqual(server.camera_status([{"status": "offline"}, {"status": "live"}]), "live")
+
+
+class CamsStatusEndpointTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        cls.origin = "http://127.0.0.1:%d" % cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+        cams = server.merged_cams(server.load_cams(), server.load_atcs(),
+                                  server.load_kbb(), server.load_kab(), server.load_cimahi())
+        cls.dead = cams[0]["id"]
+        cls.alive = cams[1]["id"]
+        cls.live = {cls.dead: {"live": False, "sources": [None] * len(cams[0]["streams"])},
+                    cls.alive: {"live": True, "sources": [True] * len(cams[1]["streams"])}}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+
+    def test_unknown_and_live_statuses_reach_the_payload(self):
+        with mock.patch.object(server, "check_live", return_value=self.live):
+            with urllib.request.urlopen(self.origin + "/api/cams", timeout=10) as response:
+                self.assertEqual(response.status, 200)
+                payload = json.load(response)
+        by_id = {cam["id"]: cam for cam in payload}
+        unknown = by_id[self.dead]
+        self.assertFalse(unknown["live"])
+        self.assertEqual(unknown["status"], "unknown")
+        self.assertEqual(unknown["streams"][0]["status"], "unknown")
+        self.assertFalse(unknown["streams"][0]["live"])
+        alive = by_id[self.alive]
+        self.assertTrue(alive["live"])
+        self.assertEqual(alive["status"], "live")
+        self.assertEqual(alive["streams"][0]["status"], "live")
 
 
 if __name__ == "__main__":
