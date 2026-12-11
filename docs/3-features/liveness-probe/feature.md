@@ -37,7 +37,7 @@ Failures are swallowed: a timeout, a TLS error, a 403, and a truncated manifest 
 |---|---|---|
 | `/api/cams` — merges `live` and `status` into each camera and each `streams` entry | BACKEND | `?recheck=1` forces a fresh probe. `status` is `live`, `offline` or `unknown`; `live` stays `status == "live"`. |
 | `⟳` button — refetches with `recheck=1` | UI | Disables itself and shows `…` while probing. |
-| Liveness word and `offline` tile state | UI | `[LIVE]` vs `[OFFLINE]` with a dashed frame, no tooltip. A camera whose status is `unknown` is not offline yet — see `UI15`. |
+| Liveness word, tile state, map marker and readout | UI | Three states, read from `status`: `[LIVE]`; `[OFFLINE]` with a dashed frame, hidden by `live only`; `[UNREACHABLE]` for `unknown`, with a solid `border-strong` frame and `source unreachable`, kept by `live only`. Markers and the map readout use the same three words (`UI15`). See [`../camera-wall/feature.md`](../camera-wall/feature.md). |
 
 ## 4. Decisions
 

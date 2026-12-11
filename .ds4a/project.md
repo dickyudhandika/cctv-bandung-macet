@@ -19,11 +19,12 @@ The wall in `index.html` reads these tokens:
 | Kecamatan, stats, placeholders | `muted-foreground` | Recedes without dropping below 7:1. |
 | `[LIVE]` | `primary` | Live is ink, not green. |
 | `[OFFLINE]` | `muted-foreground` | Offline recedes, and the tile frame turns dashed. |
+| `[UNREACHABLE]` | `muted-foreground` | The camera's source did not answer the probe. Not offline and not an error: the frame stays solid in `border-strong` and the tile says `source unreachable`. |
 | `[LOADING]`, busy text | `foreground` | No blue exists. |
 | `[ERR]` | `destructive` | Only a broken stream or a failed request. |
 
 - **The video is the only color on the wall.** Chrome stays monochrome; never tint a tile, a chip, or the header.
-- **Status is a bracketed word, not a dot.** `[LIVE]` in ink, `[OFFLINE]` in `muted-foreground`, `[ERR]` in `destructive`. The solid/hollow dot pair from the bnw build is retired; there are no round shapes in this system.
+- **Status is a bracketed word, not a dot.** `[LIVE]` in ink, `[OFFLINE]` and `[UNREACHABLE]` in `muted-foreground`, `[ERR]` in `destructive`. The solid/hollow dot pair from the bnw build is retired; there are no round shapes in this system.
 - **`destructive` is for a real failure only:** stream error, TLS failure, "failed to load camera list". Not for a camera that is simply offline.
 - **The page reads only `var(--color-*)`.** No raw hex in `index.html` outside the two token blocks.
 
@@ -80,7 +81,7 @@ The wall is a viewport, not a page.
 - ✅ **Do** use `font-variant-numeric: tabular-nums` for live counts, camera counts, and page numbers.
 - ✅ **Do** give every button, input, and chip a `:focus-visible` ring: `1px solid var(--color-primary)`, `outline-offset: 2px`.
 - ✅ **Do** treat corridor and region chips as square toggle buttons (`<button aria-pressed>`). Selected = `primary` fill with `primary-foreground`; unselected = transparent with a `border-strong` edge and `muted-foreground` text. The count follows in brackets at `opacity: 0.65`, e.g. `DAGO [12]`.
-- ✅ **Do** frame each tile with a 1px `border` hairline and square corners. An offline tile's frame turns `1px dashed var(--color-border-strong)`; an error tile's frame stays solid and only its `[ERR]` label is red.
+- ✅ **Do** frame each tile with a 1px `border` hairline and square corners. An offline tile's frame turns `1px dashed var(--color-border-strong)`; an unreachable tile's frame stays solid but turns `border-strong`, with `source unreachable` centered in the tile; an error tile's frame stays solid and only its `[ERR]` label is red.
 - ✅ **Do** keep the header opaque: solid `background` with a 1px `border` bottom rule. No blur, no translucency.
 - ✅ **Do** give the search input an `aria-label`; it has no visible label, and the placeholder is a hint, not the name.
 - ✅ **Do** give header icon buttons (`←`, `→`, `⟳`, page, theme) a persistent 1px `border-strong` edge. In a dense control bar a borderless mono glyph reads as plain text.
@@ -88,6 +89,7 @@ The wall is a viewport, not a page.
 - ✅ **Do** use corner ticks for the empty-grid and "no cameras match" states, not on live tiles.
 - ❌ **Don't** add an accent color or a green "live". There is no accent token; `primary` is ink.
 - ❌ **Don't** use `destructive` for an offline camera. Offline is quiet; only a broken stream is an error.
+- ❌ **Don't** draw an unreachable source as offline or as an error. Its host did not answer, so nobody knows whether the camera is on: no dashed frame, no red.
 - ❌ **Don't** set text below 11px.
 - ❌ **Don't** add shadows, glow, or scanlines to tiles. A tile is a flush frame with a hairline.
 

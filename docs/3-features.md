@@ -7,10 +7,10 @@
 
 ## Camera wall — `3-features/camera-wall/`
 
-**A paged grid of live tiles with solo, keyboard paging, and auto-advance.** The client fetches one camera list, filters and sorts it by kecamatan then name, renders one page of 4–36 tiles, and keeps one hls.js player per live tile.
+**A paged grid of live tiles with solo, keyboard paging, and auto-advance.** The client fetches one camera list, filters and sorts it by kecamatan then name, renders one page of 4–36 tiles, and keeps one hls.js player per live tile. A camera whose source did not answer reads `source unreachable`, not `offline`, and stays under `live only`.
 
 - Detail: [`3-features/camera-wall/feature.md`](3-features/camera-wall/feature.md)
-- **Status:** built (2026-11-30).
+- **Status:** built (2026-11-30); unreachable state (`UI15`, 2026-12-11).
 
 ## Corridor and region filter — `3-features/region-filter/`
 
@@ -38,7 +38,7 @@
 **A feed counts as live only if its manifest parses and its newest segment has bytes.** Probes run 20 at a time, cached five minutes, and can be forced from the refresh button. One pre-flight probe per host per sweep means a host that stops answering reports `unknown` instead of costing 432 timeouts, and a sweep is single-flight.
 
 - Detail: [`3-features/liveness-probe/feature.md`](3-features/liveness-probe/feature.md)
-- **Status:** built (2026-11-30); host-aware sweep and `status` field (`BACKEND16`, 2026-12-11).
+- **Status:** built (2026-11-30); host-aware sweep and `status` field (`BACKEND16`, 2026-12-11); the wall shows `unknown` as `[UNREACHABLE]` (`UI15`, 2026-12-11).
 
 ## HLS proxy — `3-features/hls-proxy/`
 

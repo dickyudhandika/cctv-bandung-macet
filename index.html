@@ -148,6 +148,7 @@
     border-radius:0; overflow:hidden; min-height:90px; cursor:zoom-in; container-type:inline-size;
   }
   .tile.off{border-style:dashed; border-color:var(--color-border-strong)}
+  .tile.unreachable{border-color:var(--color-border-strong)}
   #grid.soloing{grid-template-columns:1fr; grid-template-rows:1fr}
   #grid.soloing .tile{display:none}
   #grid.soloing .tile.solo{display:block; cursor:zoom-out; border-color:var(--color-primary)}
@@ -171,6 +172,10 @@
   .err{position:absolute; inset:0; display:grid; place-items:center; color:var(--color-video-muted);
        font-size:11px; letter-spacing:.12em; text-transform:uppercase}
   .err.bad{color:var(--color-video-error)}
+  .tile.unreachable .err{place-items:start; padding:8px}
+  @container (max-width:120px){
+    .tile.unreachable .err{padding:4px 2px; letter-spacing:0; overflow-wrap:anywhere}
+  }
   .empty{grid-column:1/-1; display:grid; place-items:center; color:var(--color-muted-foreground);
          font-size:12px; letter-spacing:.1em; text-transform:uppercase; --tick:8px;
          background:
@@ -215,10 +220,12 @@
   .map-cams,.map-labels,.map-pin{pointer-events:none}
   .map-cam{fill:var(--color-primary); stroke:none}
   .map-cam.off{fill:var(--color-background); stroke:var(--color-muted-foreground)}
+  .map-cam.unreachable{fill:var(--color-border-strong)}
   .map-svg.narrowed .map-cam{fill:var(--color-border)}
   .map-svg.narrowed .map-cam.off{fill:var(--color-background); stroke:var(--color-border)}
   .map-svg.narrowed .map-cam.hit{fill:var(--color-primary)}
   .map-svg.narrowed .map-cam.hit.off{fill:var(--color-background); stroke:var(--color-primary)}
+  .map-svg.narrowed .map-cam.hit.unreachable{fill:var(--color-border-strong)}
   .map-ring{fill:none; stroke:var(--color-foreground)}
   .map-cross{fill:none; stroke:var(--color-primary)}
   .map-zoom{position:absolute; top:8px; right:8px; display:flex; flex-direction:column}
@@ -365,10 +372,22 @@ const NEAREST_COUNT = 4, WIDEST_KM = 5;
 
 function colsFor(n){ return Math.ceil(Math.sqrt(n)); }
 
+const CAM_STATUSES = ['live', 'offline', 'unknown'];
+function camStatus(cam){
+  return CAM_STATUSES.includes(cam.status) ? cam.status : (cam.live ? 'live' : 'offline');
+}
+function isLive(cam){ return camStatus(cam) === 'live'; }
+function isUnreachable(cam){ return camStatus(cam) === 'unknown'; }
+function camState(cam){
+  const status = camStatus(cam);
+  return status === 'live' ? 'live' : status === 'unknown' ? 'unreachable' : 'off';
+}
+
 function setStat(extra=''){
-  const on = cams.filter(c => c.live).length;
+  const on = cams.filter(isLive).length;
+  const unreachable = cams.filter(isUnreachable).length;
   stat.classList.remove('bad');
-  stat.innerHTML = `<i>${on}</i> live · ${cams.length} listed${extra? ' · '+extra : ''}`;
+  stat.innerHTML = `<i>${on}</i> live · ${unreachable ? unreachable + ' unreachable · ' : ''}${cams.length} listed${extra? ' · '+extra : ''}`;
 }
 
 function regionNames(){
@@ -377,7 +396,7 @@ function regionNames(){
 }
 
 function poolCameras(){
-  return cams.filter(c => !liveOnly.checked || c.live);
+  return cams.filter(c => !liveOnly.checked || camStatus(c) !== 'offline');
 }
 
 function countsFor(pool){
@@ -589,7 +608,7 @@ function resetVideo(v){
   try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){}
 }
 
-const STATE_WORDS = {live: '[LIVE]', off: '[OFFLINE]', wait: '[LOADING]', err: '[ERR]'};
+const STATE_WORDS = {live: '[LIVE]', off: '[OFFLINE]', unreachable: '[UNREACHABLE]', wait: '[LOADING]', err: '[ERR]'};
 function setState(bar, state){
   const el = bar.querySelector('.state');
   el.dataset.state = state;
@@ -685,25 +704,27 @@ function render(){
   }
 
   slice.forEach(cam => {
+    const tileState = camState(cam);
+    const live = tileState === 'live';
     const tile = document.createElement('div');
-    tile.className = cam.live ? 'tile' : 'tile off';
+    tile.className = live ? 'tile' : 'tile ' + tileState;
     const v = document.createElement('video');
     v.muted = true; v.autoplay = true; v.playsInline = true; v.controls = false;
     const bar = document.createElement('div');
     bar.className = 'bar';
     bar.innerHTML = `<span class="labels"><span class="kec"></span><span class="name"></span></span>
       <span class="grow"></span><span class="state"></span>`;
-    setState(bar, cam.live ? 'live' : 'off');
+    setState(bar, tileState);
     bar.querySelector('.kec').textContent = cam.regionLabel || cam.kecamatan || '';
     bar.querySelector('.name').textContent = cam.cctv_name;
     const err = document.createElement('div');
     err.className = 'err';
-    err.textContent = cam.live ? 'connecting…' : 'offline';
-    err.style.display = cam.live ? 'grid' : 'none';
+    err.textContent = live ? 'connecting…' : tileState === 'unreachable' ? 'source unreachable' : 'offline';
+    err.style.display = tileState === 'off' ? 'none' : 'grid';
     tile.append(v, bar, err);
     grid.append(tile);
 
-    if(!cam.live) return;
+    if(!live) return;
     const src = '/hls?u=' + encodeURIComponent(cam.stream_cctv);
     setTimeout(() => {
       if(v.isConnected && v.videoWidth === 0 && err.textContent === 'connecting…'){ err.textContent = 'no signal'; }
@@ -887,7 +908,8 @@ function buildMarkers(){
   mapCamsG.replaceChildren();
   camPoints = cams.filter(c => c.latNum !== null).map(c => {
     const [x, y] = project(c.lngNum, c.latNum);
-    const el = svgEl('rect', {class: 'map-cam' + (c.live ? '' : ' off')});
+    const state = camState(c);
+    const el = svgEl('rect', {class: 'map-cam' + (state === 'live' ? '' : ' ' + state)});
     mapCamsG.append(el);
     return {cam: c, x, y, el};
   });
@@ -1015,14 +1037,15 @@ function hoverAt(e){
   const hit = camsNear(x, y);
   if(hit){
     const c = hit.best.cam;
-    setReadout(c.cctv_name.trim(), `${c.live ? '[LIVE]' : '[OFFLINE]'}${hit.extra ? ' +' + hit.extra : ''}`);
+    setReadout(c.cctv_name.trim(), `${STATE_WORDS[camState(c)]}${hit.extra ? ' +' + hit.extra : ''}`);
     return;
   }
   const path = regionAt(e);
   if(path){
     const name = path.dataset.region;
     const inRegion = cams.filter(c => (c.kecamatan || 'Tanpa lokasi') === name);
-    setReadout(name, `· ${inRegion.filter(c => c.live).length} live / ${inRegion.length}`);
+    const unreachable = inRegion.filter(isUnreachable).length;
+    setReadout(name, `· ${inRegion.filter(isLive).length} live${unreachable ? ' · ' + unreachable + ' unreachable' : ''} / ${inRegion.length}`);
     return;
   }
   paintReadout();

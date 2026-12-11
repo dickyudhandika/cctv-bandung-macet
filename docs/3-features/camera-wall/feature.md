@@ -1,7 +1,7 @@
 # Camera wall
 > A page of live tiles you can page through, solo, and auto-advance.
 
-*Rev 2026-12-02. Plan: [`more-cctv-sources`](../../2-plans/more-cctv-sources.md) for the credit and region labels; [`location-map-picker`](../../9-archive/location-map-picker.md) for the map, now a floating card (`UI12`); Cimahi split as Phase 10. Tasks: `UI10`, `UI11`, `UI12`, `UI14`.*
+*Rev 2026-12-11. Plan: [`more-cctv-sources`](../../2-plans/more-cctv-sources.md) for the credit and region labels; [`location-map-picker`](../../9-archive/location-map-picker.md) for the map, now a floating card (`UI12`); Cimahi split as Phase 10; the unreachable state from [`I06`](../../1-ideas/I06-host-aware-liveness.md). Tasks: `UI10`, `UI11`, `UI12`, `UI14`, `UI15`.*
 
 **Status:** done
 
@@ -9,7 +9,7 @@
 
 ## 1. What it is
 
-The main screen: a grid of camera tiles, sorted by kecamatan then camera name. Each tile shows the stream, the district in small caps, the camera name, and a bracketed status word: `[LIVE]`, `[LOADING]` while it reconnects, `[OFFLINE]` with a dashed tile frame, `[ERR]` in red. Below 120px tile width the word and district hide; the dashed frame and the overlay text still say it. Clicking a tile solos it; `Esc` returns to the grid (fixed in `UI11`: it used to re-solo the same tile). A corridor chip strip is the first-level filter; a kecamatan select beside it stays for locals. A tile that stops is rebuilt by a watchdog; if it cannot recover, it says `stream error` rather than passing a still frame off as live.
+The main screen: a grid of camera tiles, sorted by kecamatan then camera name. Each tile shows the stream, the district in small caps, the camera name, and a bracketed status word: `[LIVE]`, `[LOADING]` while it reconnects, `[OFFLINE]` with a dashed tile frame, `[UNREACHABLE]` with a solid `border-strong` frame and `source unreachable` in the tile's top-left corner, `[ERR]` in red. Below 120px tile width the word and district hide; the frame and the overlay text still say it. Clicking a tile solos it; `Esc` returns to the grid (fixed in `UI11`: it used to re-solo the same tile). `live only` (on by default) hides offline cameras but keeps unreachable ones: an unreachable camera's host did not answer the probe, so the wall cannot say it is off, and hiding it would make a city server outage look like 432 cameras switched off. A corridor chip strip is the first-level filter; a kecamatan select beside it stays for locals. A tile that stops is rebuilt by a watchdog; if it cannot recover, it says `stream error` rather than passing a still frame off as live.
 
 The look is the `terminal` design system (`DESIGN.md`): black first, black and white only, one mono stack, square corners, 1px rules, and a `> cctv bandung macet` prompt title. Every control has a 1px `:focus-visible` ring; with `prefers-reduced-motion: reduce` the title cursor does not blink and nothing transitions. The wall has two prints. A head script resolves `wall-theme` (default `dark`; `auto` follows the OS; `light` is the paper print) before the stylesheet loads, so the first paint is already correct; the header button cycles auto → light → dark. Video chrome — letterbox, gradient, labels — stays black in both prints because it sits on the image, not the page.
 
@@ -21,12 +21,15 @@ The grid shares `<main>` with the [location map picker](../location-map-picker/f
 
 ## 2. How it works
 
-- `boot()` fetches `/api/cams` once and stores `cams`. Each item is the merged Pelindung/ATCS camera object plus `live`, `kecamatan`, `corridors`, and `streams` (one or two sources); the player currently uses `stream_cctv`, which is the first source.
-- `applyFilter()` builds `filtered` from the live-only toggle, the active corridor or kecamatan, and the search box, then sorts: `kecamatan`, then `cctv_name`. All comparisons are `localeCompare`.
+- `boot()` fetches `/api/cams` once and stores `cams`. Each item is the merged Pelindung/ATCS camera object plus `live`, `status`, `kecamatan`, `corridors`, and `streams` (one or two sources); the player currently uses `stream_cctv`, which is the first source.
+- `camStatus(cam)` reads `status` (`live`, `offline`, `unknown`) and falls back to `live` when `status` is missing; `camState(cam)` maps it to the tile and marker state `live`, `off` or `unreachable`. Nothing else reads `cam.live`.
+- `applyFilter()` builds `filtered` from the live-only toggle (every status but `offline`), the active corridor or kecamatan, and the search box, then sorts: `kecamatan`, then `cctv_name`. All comparisons are `localeCompare`.
 - The page size comes from the `2 × 2 … 6 × 6` select (4/9/16/25/36). `render()` slices `filtered[page*size …]`, sets `--cols` to `ceil(sqrt(size))`, and clears old players first.
 - Each live tile gets an `Hls` instance pointed at `/hls?u=<encoded stream>`, with short buffers (`maxBufferLength` 6s, `backBufferLength` 2s). A network error retries `startLoad()` three times with a linear backoff. A fatal media error — for example `bufferAppendError` after a decode failure — destroys the instance, resets the `<video>`, and starts a fresh player, up to three rebuilds, because `recoverMediaError()` cannot clear a media element that already has an error. After that the tile shows `stream error` and its dot goes hollow. There is no image or snapshot fallback: a tile is either live HLS or an honest error.
 - A watchdog checks each live tile every 5 s. It rebuilds the same way if the video ends, stays paused for 15 s, or its `currentTime` advances less than 1 s in 15 s. Hidden tabs are skipped and their clock reset, so background throttling does not trigger a rebuild.
-- Non-live tiles render a black tile with `offline`; nothing is fetched.
+- Non-live tiles render a black tile and fetch nothing. An offline tile shows only `[OFFLINE]` and its dashed frame; an unreachable tile shows `[UNREACHABLE]` and `source unreachable` top-left, so the caption never meets a two-line district label. Under 120px the caption drops its tracking so `UNREACHABLE` fits a 91px phone tile.
+- The header stat reads `<n> live · <n> unreachable · <n> listed`; the unreachable count only appears when it is above zero.
+- Map markers follow the same three states: live is a filled `primary` square, offline a hollow square, unreachable a filled `border-strong` square. Hovering a marker reads `[LIVE]`, `[OFFLINE]` or `[UNREACHABLE]`; hovering a district reads `<n> live · <n> unreachable / <total>`.
 - The theme resolver runs in `<head>` before the stylesheet: it reads `wall-theme` (`auto` | `light` | `dark`, missing = `dark`) and `prefers-color-scheme`, sets `data-theme` on `<html>`, and keeps listening while the choice is `auto`. The header button writes `wall-theme` and cycles its label. CSS has one light token block and one dark block; no media query duplicates it.
 - `go(delta)` wraps paging. `auto` runs `go(1)` every 15s. `←`/`→` work unless the search box has focus.
 - Safari without hls.js support falls back to native HLS via `video.src`.
@@ -36,7 +39,7 @@ The grid shares `<main>` with the [location map picker](../location-map-picker/f
 | Surface | Lane | Notes |
 |---|---|---|
 | `index.html` — `#grid`, `#corridor-chips`, `#kecamatan`, tile markup, player setup, paging, solo, `.source-credit` footer | UI | All client state lives in module-scope `let`s. |
-| `/api/cams` — the merged camera list with `live`, `kecamatan`, `corridors`, and `streams` | BACKEND | See [`../liveness-probe/feature.md`](../liveness-probe/feature.md), [`../region-map/feature.md`](../region-map/feature.md), [`../corridors/feature.md`](../corridors/feature.md), and [`../combined-sources/feature.md`](../combined-sources/feature.md). |
+| `/api/cams` — the merged camera list with `live`, `status`, `kecamatan`, `corridors`, and `streams` | BACKEND | See [`../liveness-probe/feature.md`](../liveness-probe/feature.md), [`../region-map/feature.md`](../region-map/feature.md), [`../corridors/feature.md`](../corridors/feature.md), and [`../combined-sources/feature.md`](../combined-sources/feature.md). |
 | `/hls` — playable streams | BACKEND | See [`../hls-proxy/feature.md`](../hls-proxy/feature.md). |
 
 ## 4. Decisions
@@ -48,6 +51,7 @@ The grid shares `<main>` with the [location map picker](../location-map-picker/f
 - **Rebuild the player, not the buffer.** A media element with `error` set rejects every later `appendBuffer`, so retrying `recoverMediaError()` only delays the error. A fresh Hls instance on a reset video is the only client-side recovery; if the encoder's output is broken, the tile ends in `stream error`.
 - **A frozen frame is not live.** hls.js can miss a media element that has paused with `video.error` set; before the watchdog, the tile kept its live dot over a still. The watchdog makes a stopped tile reconnect, or say `stream error` after three failed rebuilds.
 - **Two prints, one token set.** The page reads only `var(--color-*)`; light and dark differ only in the two token blocks. Theme resolution happens in the head script, not after `boot()`, because a wall that flashes the wrong print before the camera list arrives looks broken.
+- **Unreachable is not offline.** A camera on a host that did not answer stays on the wall under `live only`, with a solid frame and its own word. A dashed frame means "nothing here" and red means a broken stream; neither is true when the wall simply could not ask. The tile does not try to play: the probe is at most five minutes old, and `⟳` rechecks.
 - **Video chrome is out of the theme.** Letterbox, label bar, and status word stay on a fixed dark palette in both prints; the tile border is the only themed edge. A camera label has to stay legible over any frame.
 
 ## 5. Config and ops
