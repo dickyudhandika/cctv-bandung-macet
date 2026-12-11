@@ -25,7 +25,7 @@
 | Surface | Lane | Notes |
 |---|---|---|
 | `/hls` | BACKEND | Open fetch proxy, bound to `127.0.0.1` only. |
-| Player `src` per live tile | UI | `'/hls?u=' + encodeURIComponent(cam.stream_cctv)`. |
+| Player `src` per live tile | UI | `'/hls?u=' + encodeURIComponent(<source url>)`, one entry of `cam.streams` at a time (`UI6`). |
 
 ## 4. Decisions
 

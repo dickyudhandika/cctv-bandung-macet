@@ -73,7 +73,7 @@ feeds → merge → /api/cams → liveness probe → corridor + kecamatan filter
 ```
 
 - **Liveness is a hint.** A feed counts as live when its manifest parses and its newest segment has bytes. `[LIVE]` says so; a dead feed gets `[OFFLINE]` and a dashed frame, never a frozen picture pretending to be live.
-- **Source fallback.** 11 ATCS cameras are exact matches for a Pelindung camera and travel as an alternate stream, so the tile keeps one slot. [`UI6`](TASKS.md) wires the switch from the first live source to the next.
+- **Source fallback.** 11 ATCS cameras are exact matches for a Pelindung camera and travel as an alternate stream, so the tile keeps one slot. The wall starts each camera on its first live source and switches to the next when that one fails ([`UI6`](TASKS.md)).
 - **Polite by default.** The camera list is cached for an hour, liveness for five minutes, probes run 20 at a time, and nothing is recorded.
 
 ## What this is not
@@ -227,7 +227,6 @@ The full text is in [`AGENTS.md`](AGENTS.md).
 - Coordinates are approximate: a handful of cameras sit within a few hundred metres of a district border, so their grouping can be one kecamatan off. Three city-edge cameras use the nearest boundary; one has no coordinates.
 - Corridor names are a draft seeded from camera names, not yet approved by the owner ([`OWNER1`](TASKS.md)).
 - ATCS is partial: 22 of 29 streams were online at check, 7 returned 404, and there is no exact ATCS camera for Alun-Alun 02. Re-streaming terms are open ([`OWNER3`](TASKS.md)).
-- ATCS source fallback is not wired in the UI yet ([`UI6`](TASKS.md)); matched cameras still start from Pelindung.
 - A 6 × 6 page is roughly 4.7 Mbps. Watching several pages at once is not a supported mode.
 - hls.js is loaded from jsDelivr, pinned at 1.5.17.
 

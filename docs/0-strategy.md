@@ -44,7 +44,7 @@ Today's build covers job 1 only, as a wall that runs on the owner's machine. The
 | Wall | Grid of tiles, paging, solo, auto-advance, live-only filter | The wall plays live feeds on localhost with no console errors |
 | Regions | Kecamatan chips with live counts, search, grouping | Every camera has a region; at most 3 fall back to the nearest border |
 | Corridors | Corridor chips first with live counts; kecamatan select for locals; one group at a time | The owner approves the corridor names and cameras (`OWNER1`) |
-| Combined | Pelindung + ATCS + ATCS KBB + Dishub Kab. Bandung + Cimahi Smart City: 525 cameras, one tile each; KBB adds Lembang/Padalarang, Kab. Bandung adds Soreang, Cimahi adds the west approach | Re-streaming terms (`OWNER2`, `OWNER3`), UI source fallback (`UI6`), UI credit/region label (`UI10`, `UI14`) |
+| Combined | Pelindung + ATCS + ATCS KBB + Dishub Kab. Bandung + Cimahi Smart City: 525 cameras, one tile each; KBB adds Lembang/Padalarang, Kab. Bandung adds Soreang, Cimahi adds the west approach | Re-streaming terms (`OWNER2`, `OWNER3`) |
 | Hardening | TLS verification, tests for the pure helpers, reduced motion, focus rings | `TASKS.md` Phase 2 rows are all `[x]` |
 
 ## 4. Risks and kill criteria

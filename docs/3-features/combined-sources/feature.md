@@ -1,9 +1,9 @@
 # Combined upstreams
 > One wall over five public sources: Pelindung, ATCS Dishub, ATCS KBB, Dishub Kab. Bandung and Cimahi Smart City — 525 cameras, one tile each, with alternates where names match.
 
-*Rev 2026-12-02. Plan: [`more-cctv-sources.md`](../../2-plans/more-cctv-sources.md) (grilled 2026-12-01) for KBB/Kab.; Cimahi split separately as Phase 10. Tasks: BACKEND9–BACKEND12, BACKEND15, UI10, UI14; UI6 still owns the multi-source player fallback.*
+*Rev 2026-12-11. Plan: [`more-cctv-sources.md`](../../2-plans/more-cctv-sources.md) (grilled 2026-12-01) for KBB/Kab.; Cimahi split separately as Phase 10. Tasks: BACKEND9–BACKEND12, BACKEND15, UI10, UI14, UI6 (multi-source player fallback).*
 
-**Status:** draft — data, API, liveness, coverage and UI10 credit/region label built; UI6 source fallback still open.
+**Status:** draft — data, API, liveness, coverage, UI10 credit/region label and UI6 source fallback built.
 
 ---
 
@@ -37,7 +37,7 @@ KBB, Kab. Bandung and Cimahi are supplements, not replacements. Their cameras ar
 
 **Proxy.** `/hls` rewrites `URI="…"` attributes in `#EXT-X-MAP`, `#EXT-X-MEDIA`, `#EXT-X-KEY`, `#EXT-X-I-FRAME-STREAM-INF` and `#EXT-X-PART`, so ATCS fMP4 plays through the same local proxy as Pelindung TS. KBB, Kab. and Cimahi use ordinary TS manifests.
 
-**The wall.** The current player starts from `stream_cctv`; `UI6` moves it to `streams` and switches source on a failed rebuild. KBB, Kab. and Cimahi cameras have one source each, so they play without UI6.
+**The wall.** The player reads `streams`, not `stream_cctv` (`UI6`). It plays only the sources whose `status` is `live`, in payload order, so a matched camera whose Pelindung stream is `unknown` or `offline` starts straight on ATCS and never asks the dead host. When the source it is on fails — hls.js gives up after its network retries, a fatal media error, or the watchdog sees an ended, paused or frozen video — the tile shows `switching source…` and rebuilds on the next live source; only the last source gets the usual three rebuilds before `stream error`. The tile stays one tile throughout; `data-source` on the tile names the source playing, and there is no visible source badge. KBB, Kab. and Cimahi cameras have one source each and behave exactly as before. An older payload without per-stream `status` falls back to `live`, and one without `streams` plays `stream_cctv`.
 
 ## 3. Surfaces
 
@@ -47,7 +47,7 @@ KBB, Kab. Bandung and Cimahi are supplements, not replacements. Their cameras ar
 | `server.py` — `load_atcs()`, `load_kbb()`, `load_kab()`, `load_cimahi()`, `merged_cams()`, `streams` on `/api/cams` | BACKEND | Merge is per request; 525 objects, cheap. |
 | `server.py` — `check_stream()` | BACKEND | Master playlists, fMP4 and the no-Content-Length TS fallback. |
 | `/hls` — fMP4 `URI` rewrite | BACKEND | `#EXT-X-MAP` is the one that matters here. |
-| `index.html` — source fallback | UI | [`UI6`](../../../TASKS.md); one tile per camera. |
+| `index.html` — source fallback (`playOrder`, `recoverPlayer`) | UI | [`UI6`](../../../TASKS.md); one tile per camera. |
 | `index.html` — footer credit and region label | UI | [`UI10`](../../../TASKS.md), plus [`UI14`](../../../TASKS.md) for Cimahi. |
 | `corridors.json` — `kbb-…`, `kab-…`, `cimahi-…` ids | BACKEND | Lembang/Padalarang/Soreang/Cimahi corridors; owner reviews names (`OWNER1`). |
 | `coverage.py` | BACKEND | Prints all 13 corridors; fails on 0 cameras or 0 live. |

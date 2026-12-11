@@ -7,10 +7,10 @@
 
 ## Camera wall — `3-features/camera-wall/`
 
-**A paged grid of live tiles with solo, keyboard paging, and auto-advance.** The client fetches one camera list, filters and sorts it by kecamatan then name, renders one page of 4–36 tiles, and keeps one hls.js player per live tile. A camera whose source did not answer reads `source unreachable`, not `offline`, and stays under `live only`.
+**A paged grid of live tiles with solo, keyboard paging, and auto-advance.** The client fetches one camera list, filters and sorts it by kecamatan then name, renders one page of 4–36 tiles, and keeps one hls.js player per live tile, starting from the camera's first live source and switching to the next when it fails. A camera whose source did not answer reads `source unreachable`, not `offline`, and stays under `live only`.
 
 - Detail: [`3-features/camera-wall/feature.md`](3-features/camera-wall/feature.md)
-- **Status:** built (2026-11-30); unreachable state (`UI15`, 2026-12-11).
+- **Status:** built (2026-11-30); unreachable state (`UI15`, 2026-12-11); source fallback (`UI6`, 2026-12-11).
 
 ## Corridor and region filter — `3-features/region-filter/`
 
@@ -31,7 +31,7 @@
 **One wall over five public sources: Pelindung, ATCS Dishub, ATCS KBB, Dishub Kab. Bandung and Cimahi Smart City.** Pelindung has 436 cameras; ATCS adds 18 angles and 11 alternates; ATCS KBB adds 42 Lembang/Padalarang cameras (of 58); Dishub Kab. Bandung adds 12 Soreang cameras; Cimahi adds 17 active channels. The merged list is **525 cameras**.
 
 - Detail: [`3-features/combined-sources/feature.md`](3-features/combined-sources/feature.md)
-- **Status:** data, API, liveness, coverage, Cimahi (BACKEND15), UI10 credit/region label and the UI14 Cimahi credit built (2026-12-02); UI source fallback is `UI6`; doc `draft`.
+- **Status:** data, API, liveness, coverage, Cimahi (BACKEND15), UI10 credit/region label and the UI14 Cimahi credit built (2026-12-02); UI source fallback built (`UI6`, 2026-12-11); doc `draft`.
 
 ## Liveness probe — `3-features/liveness-probe/`
 

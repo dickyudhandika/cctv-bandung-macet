@@ -615,40 +615,77 @@ function setState(bar, state){
   el.textContent = STATE_WORDS[state];
 }
 
-function failPlayer(hls, err, bar){
-  stopWatchdog(hls);
-  dropPlayer(hls);
-  err.textContent = 'stream error';
-  err.style.display = 'grid';
-  err.classList.add('bad');
-  setState(bar, 'err');
+function streamStatus(stream){
+  if(CAM_STATUSES.includes(stream.status)) return stream.status;
+  if(stream.live === true) return 'live';
+  if(stream.live === false) return 'offline';
+  return 'unknown';
 }
 
-function rebuildPlayer(hls, v, src, err, bar, attempt){
+function playOrder(cam){
+  const streams = (Array.isArray(cam.streams) ? cam.streams : []).filter(s => s && s.url);
+  if(!streams.length) return cam.stream_cctv ? [{source: 'primary', url: cam.stream_cctv}] : [];
+  const live = streams.filter(s => streamStatus(s) === 'live');
+  if(live.length) return live;
+  const open = streams.filter(s => streamStatus(s) !== 'offline');
+  return open.length ? open : streams;
+}
+
+function playSrc(play){
+  return '/hls?u=' + encodeURIComponent(play.sources[play.index].url);
+}
+
+function showWait(play, text){
+  play.err.textContent = text;
+  play.err.style.display = 'grid';
+  play.err.classList.remove('bad');
+  setState(play.bar, 'wait');
+}
+
+function showStreamError(play){
+  play.err.textContent = 'stream error';
+  play.err.style.display = 'grid';
+  play.err.classList.add('bad');
+  setState(play.bar, 'err');
+}
+
+function hasNextSource(play){ return play.index + 1 < play.sources.length; }
+
+function recoverPlayer(hls, play, canRebuild){
   if(hls.__rebuilding) return;
-  if(attempt >= 3){ failPlayer(hls, err, bar); return; }
   hls.__rebuilding = true;
-  stopWatchdog(hls);
   dropPlayer(hls);
-  err.textContent = 'reconnecting…';
-  err.style.display = 'grid';
-  err.classList.remove('bad');
-  setState(bar, 'wait');
+  let delay;
+  if(hasNextSource(play)){
+    play.index++;
+    play.attempt = 0;
+    delay = 1500;
+    showWait(play, 'switching source…');
+  } else if(canRebuild && play.attempt < 3){
+    play.attempt++;
+    delay = 1500 * play.attempt;
+    showWait(play, 'reconnecting…');
+  } else {
+    showStreamError(play);
+    return;
+  }
   setTimeout(() => {
-    if(!v.isConnected) return;
-    resetVideo(v);
-    startPlayer(v, src, err, bar, attempt + 1);
-  }, 1500 * (attempt + 1));
+    if(!play.v.isConnected) return;
+    resetVideo(play.v);
+    startPlayer(play);
+  }, delay);
 }
 
-function startPlayer(v, src, err, bar, attempt){
+function startPlayer(play){
+  const {v, err, bar} = play;
+  play.tile.dataset.source = play.sources[play.index].source || '';
   const hls = new Hls({
     maxBufferLength: 6, backBufferLength: 2, enableWorker: true, lowLatencyMode: false,
     manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 2, fragLoadingMaxRetry: 2
   });
   let networkRetries = 0;
   let lastTime = -1, lastCheck = performance.now(), pausedSince = 0;
-  hls.loadSource(src);
+  hls.loadSource(playSrc(play));
   hls.attachMedia(v);
   hls.on(Hls.Events.MANIFEST_PARSED, () => {
     err.style.display = 'none';
@@ -663,17 +700,16 @@ function startPlayer(v, src, err, bar, attempt){
       setTimeout(() => { if(v.isConnected) hls.startLoad(); }, 1500 * networkRetries);
       return;
     }
-    if(data.type === Hls.ErrorTypes.MEDIA_ERROR){ rebuildPlayer(hls, v, src, err, bar, attempt); return; }
-    failPlayer(hls, err, bar);
+    recoverPlayer(hls, play, data.type === Hls.ErrorTypes.MEDIA_ERROR);
   });
   hls.__watchdog = setInterval(() => {
     if(!v.isConnected){ stopWatchdog(hls); return; }
     if(document.hidden){ lastTime = v.currentTime; lastCheck = performance.now(); pausedSince = 0; return; }
     const now = performance.now();
-    if(v.ended){ rebuildPlayer(hls, v, src, err, bar, attempt); return; }
+    if(v.ended){ recoverPlayer(hls, play, true); return; }
     if(v.paused){
       pausedSince = pausedSince || now;
-      if(now - pausedSince > PAUSE_MS){ rebuildPlayer(hls, v, src, err, bar, attempt); return; }
+      if(now - pausedSince > PAUSE_MS){ recoverPlayer(hls, play, true); return; }
       v.play().catch(()=>{});
     } else {
       pausedSince = 0;
@@ -682,10 +718,26 @@ function startPlayer(v, src, err, bar, attempt){
       lastTime = v.currentTime;
       lastCheck = now;
     } else if(now - lastCheck > STALL_MS){
-      rebuildPlayer(hls, v, src, err, bar, attempt);
+      recoverPlayer(hls, play, true);
     }
   }, WATCH_MS);
   players.push(hls);
+}
+
+function startNative(play){
+  const v = play.v;
+  play.tile.dataset.source = play.sources[play.index].source || '';
+  v.onloadeddata = () => { play.err.style.display = 'none'; };
+  v.onerror = () => {
+    v.onerror = null;
+    if(!hasNextSource(play)){ showStreamError(play); return; }
+    play.index++;
+    showWait(play, 'switching source…');
+    resetVideo(v);
+    startNative(play);
+  };
+  v.src = playSrc(play);
+  v.play().catch(()=>{});
 }
 
 function render(){
@@ -708,6 +760,7 @@ function render(){
     const live = tileState === 'live';
     const tile = document.createElement('div');
     tile.className = live ? 'tile' : 'tile ' + tileState;
+    tile.dataset.cam = cam.id;
     const v = document.createElement('video');
     v.muted = true; v.autoplay = true; v.playsInline = true; v.controls = false;
     const bar = document.createElement('div');
@@ -725,15 +778,18 @@ function render(){
     grid.append(tile);
 
     if(!live) return;
-    const src = '/hls?u=' + encodeURIComponent(cam.stream_cctv);
-    setTimeout(() => {
-      if(v.isConnected && v.videoWidth === 0 && err.textContent === 'connecting…'){ err.textContent = 'no signal'; }
-    }, 15000);
-    if(window.Hls && Hls.isSupported()){
-      startPlayer(v, src, err, bar, 0);
-    } else if(v.canPlayType('application/vnd.apple.mpegurl')){
-      v.src = src; v.play().catch(()=>{});
-      v.addEventListener('loadeddata', ()=> err.style.display='none');
+    const play = {tile, v, err, bar, sources: playOrder(cam), index: 0, attempt: 0};
+    if(!play.sources.length){
+      showStreamError(play);
+    } else {
+      setTimeout(() => {
+        if(v.isConnected && v.videoWidth === 0 && err.textContent === 'connecting…'){ err.textContent = 'no signal'; }
+      }, 15000);
+      if(window.Hls && Hls.isSupported()){
+        startPlayer(play);
+      } else if(v.canPlayType('application/vnd.apple.mpegurl')){
+        startNative(play);
+      }
     }
 
     tile.addEventListener('click', () => solo(soloTile === tile ? null : tile));
